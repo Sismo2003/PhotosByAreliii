@@ -4,15 +4,15 @@ Cómo llega el código a producción, cómo se instala por primera vez y cómo s
 servidor**. Skill de referencia: [`deploy`](../.claude/skills/deploy/SKILL.md). Lo genérico del servidor `grid`
 (red, firewall, cadena de confianza del bot) está en la skill global `grid-deploy`.
 
-| Dominio (primera versión) | Qué sirve |
+| Dominio | Qué sirve |
 |---|---|
-| `https://areli.grid.nimbuscloud.mx/` | sitio público (Astro) |
-| `https://areli.grid.nimbuscloud.mx/login` | inicio de sesión único (admin y clientes) |
-| `https://areli.grid.nimbuscloud.mx/admin/` · `/client/` | panel del estudio · portal del cliente |
-| `https://areli.grid.nimbuscloud.mx/api/` | API Express |
+| `https://photosbyareliii.com/` | sitio público (Astro); `www.` redirige aquí |
+| `https://photosbyareliii.com/login` | inicio de sesión único (admin y clientes) |
+| `https://photosbyareliii.com/admin/` · `/client/` | panel del estudio · portal del cliente |
+| `https://photosbyareliii.com/api/` | API Express |
 
 Todo cuelga de **un solo host**: la cookie de sesión viaja sin CORS. El dominio vive en una sola variable
-(`APP_DOMAIN`), por eso el cambio al oficial es de configuración, no de código (§5).
+(`APP_DOMAIN`), por eso cambiar de dominio es configuración, no código (§5).
 
 ---
 
@@ -74,13 +74,20 @@ Decisiones:
 - **Contenedores endurecidos**: sistema de archivos de solo lectura, `no-new-privileges`, límites de memoria, y la
   API corre como uid 1000 (sin root). Solo `photos/` y `config/` son escribibles.
 - **Login limitado en el borde**: 10 intentos/min por IP (`/api/auth/login`), además del limitador de la API.
-- **El sitio no se indexa** en el dominio temporal (`PUBLIC_INDEXABLE=false` → `noindex` + `robots.txt` de bloqueo).
+- **Fotos con tope fijo (35 GB)**: Docker no limita un bind mount, así que `deploy/setup-storage.sh` crea discos ext4
+  de tamaño fijo montados por loop (`PHOTOS_SIZE`, `MYSQL_SIZE`). `rollout.sh` no arranca si no están montados, y sus
+  carpetas de montaje son inmutables para que nada escriba fuera del límite. La API lee el tamaño real con `statfs`.
+- **Datos en `/mnt/main/pba`** (`DATA_DIR`): en `grid` el disco raíz es solo para el sistema.
+- **Indexación por variable**: `PUBLIC_INDEXABLE=false` → `noindex` + `robots.txt` de bloqueo (para dominios temporales).
 
 ### TLS y DNS
 
-- `areli.grid.nimbuscloud.mx` es de **un solo nivel** bajo `*.grid.nimbuscloud.mx`: lo cubre el comodín que ya
-  existe (`/etc/letsencrypt/live/grid.nimbuscloud.mx`) y el DNS ya resuelve (comodín gris, directo al servidor). No
-  hay que crear nada. Por eso el panel es una **ruta** (`/admin/`) y no `admin.areli.grid…` (tercer nivel, sin cobertura).
+- **Certificado**: Cloudflare Origin Certificate para `photosbyareliii.com` y `*.photosbyareliii.com`, en
+  `/etc/letsencrypt/cloudflare-origin/photosbyareliii.com/{fullchain,privkey}.pem` (600, root). Va ahí porque
+  `nginx-proxy` monta `/etc/letsencrypt` en la misma ruta: el vhost usa `TLS_CERT_DIR` tal cual dentro del contenedor.
+- **Cloudflare**: `CNAME @` y `CNAME www` → `grid.nimbuscloud.mx`, **proxied** (naranja), y SSL/TLS en
+  **Full (strict)**. El CNAME sigue al DDNS del servidor; un registro A quedaría viejo cuando cambie la IP. El
+  certificado de origen solo lo acepta Cloudflare: en gris el navegador lo rechaza, y en modo Flexible hay bucle de redirección.
 
 ---
 
@@ -91,7 +98,7 @@ Decisiones:
 | Secretos de la API (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`…) | `<repo>/Backend/.env` en el servidor (600) |
 | Dominio, certificado, rutas, passwords de MySQL, tag desplegado | `<repo>/deploy/.env` en el servidor (600) — plantilla: `deploy/.env.template` |
 | Datos reales del negocio (teléfono, correos…) | secret `SITE_JS_B64` en GitHub (se hornea en las imágenes) |
-| Fotos, base de datos y config. de correo | `$DATA_DIR` (por defecto `/srv/pba/{photos,mysql,config}`); `config/settings.json` lo edita Areli en Settings → Email |
+| Fotos, base de datos y config. de correo | `$DATA_DIR/{photos,mysql,config}` (en `grid`: `/mnt/main/pba`); `photos` y `mysql` son discos `.img` en `/etc/fstab`; `config/settings.json` lo edita Areli en Settings → Email |
 | Vhost | `$NGINX_CONF_DIR/pba.conf` (generado por `rollout.sh`) |
 | Trigger del bot · permiso sudo | `/usr/local/bin/pba-deploy-trigger` · `/etc/sudoers.d/pba-deploy` |
 | Llave de CI (pública) | `~<bot>/.ssh/authorized_keys` con `command=`, `restrict`, `from=100.64.0.0/10` |
@@ -103,8 +110,8 @@ Nada de esto va a git. `deploy/.env` y `Backend/.env` **no se tocan desde el rep
 
 | Tipo | Nombre | Valor |
 |---|---|---|
-| Variable | `APP_DOMAIN` | `areli.grid.nimbuscloud.mx` |
-| Variable | `PUBLIC_INDEXABLE` | `false` (en el dominio oficial, `true`) |
+| Variable | `APP_DOMAIN` | `photosbyareliii.com` |
+| Variable | `PUBLIC_INDEXABLE` | `true` (`false` en dominios temporales) |
 | Secret | `SSH_HOST` | IP de Tailscale o nombre MagicDNS del servidor |
 | Secret | `SSH_USER` · `SSH_PORT` | usuario del bot (`grid-bot-git`) · puerto de sshd |
 | Secret | `SSH_PRIVATE_KEY` | llave privada de este repo (§4 paso 4) |
@@ -120,11 +127,12 @@ Los paquetes de ghcr.io nacen **privados**. Si el `docker login ghcr.io` de root
 
 Todo por Tailscale (`ssh -p <puerto> <usuario>@<host-tailscale>`).
 
-1. **Clonar** (el repo es público): `git clone https://github.com/Sismo2003/PhotosByAreliii.git /root/photosByArelli`
-2. **Preparar** (carpetas, red `nginx`, plantillas de `.env`; no toca nada más):
-   `cd /root/photosByArelli && sudo deploy/server-setup.sh`
-3. **Rellenar** `deploy/.env` (contraseñas: `openssl rand -hex 24`) y `Backend/.env`
-   (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`…; ver `Backend/.env.example`). `chmod 600` ambos.
+1. **Clonar** (el repo es público): `git clone https://github.com/Sismo2003/PhotosByAreliii.git /root/PhotosByAreliii`
+2. **Rellenar antes de crear los discos** `deploy/.env` (desde `deploy/.env.template`; contraseñas: `openssl rand -hex 24`;
+   revisa `DATA_DIR` y `PHOTOS_SIZE`) y `Backend/.env` (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`…; ver
+   `Backend/.env.example`). `chmod 600` ambos. `MYSQL_PASSWORD` y `MYSQL_ROOT_PASSWORD` solo aplican al inicializar la base.
+3. **Preparar** (discos de tamaño fijo, carpeta `config/`, red `nginx`; no sobrescribe los `.env`):
+   `cd /root/PhotosByAreliii && sudo deploy/server-setup.sh`
 4. **Llave de CI propia** (distinta de la de otros proyectos: no puede disparar deploys ajenos):
    ```bash
    ssh-keygen -t ed25519 -N '' -C pba-ci -f /root/pba-ci
@@ -135,17 +143,19 @@ Todo por Tailscale (`ssh -p <puerto> <usuario>@<host-tailscale>`).
 5. **GitHub**: variables y secrets de la tabla de arriba. **Tailscale ACL**: `tag:ci` debe alcanzar el servidor en
    el puerto SSH (ya existe para los otros proyectos).
 6. **Primer deploy**: push a `main` (o *Actions → CI/CD → Run workflow* sobre `main`). Comprueba
-   `https://areli.grid.nimbuscloud.mx/`.
+   `https://photosbyareliii.com/`.
 7. **Crear el administrador** (la base nace vacía; el seed no corre solo):
    ```bash
    docker exec -it -e CONFIRM_SEED=yes -e SEED_ADMIN_EMAIL=<correo> -e SEED_ADMIN_PHONE='<teléfono>' \
-     -w /repo/database pba-api node seeds/seed.js      # imprime la contraseña UNA vez; cámbiala al entrar
+     -e SEED_ADMIN_NAME=<nombre> -e SEED_ADMIN_PASSWORD='<contraseña>' \
+     -w /repo/database pba-api node seeds/seed.js      # sin SEED_ADMIN_PASSWORD genera una y la imprime UNA vez
    ```
+   El inicio de sesión acepta correo o teléfono.
    El seed es idempotente (catálogo, ajustes y disponibilidad solo se crean si faltan).
 
 ---
 
-## 5. Cambiar al dominio oficial (p. ej. `photosbyareliii.com`)
+## 5. Cambiar de dominio
 
 1. **DNS** del dominio oficial → IP pública del servidor (o la que corresponda).
 2. **Certificado** que cubra el dominio (p. ej. certbot DNS-01 / Cloudflare Origin Certificate) y apuntar
@@ -189,7 +199,7 @@ El tamaño de `photos/` manda: reserva espacio (la API respeta `STORAGE_RESERVE_
 ## 7. Operación diaria
 
 ```bash
-cd /root/photosByArelli/deploy
+cd /root/PhotosByAreliii/deploy
 set -a; . ./.env; set +a                             # carga MYSQL_ROOT_PASSWORD etc. en tu shell
 grep PBA_TAG .env                                   # versión corriendo
 docker ps --filter name=pba-                         # estado
@@ -198,7 +208,7 @@ tail -f /var/log/pba-deploy.log                      # despliegues
 ./rollout.sh sha-<12 primeros del commit anterior>   # ROLLBACK exacto (como root)
 docker exec -it pba-mysql mysql -uroot -p            # consola SQL
 docker exec pba-mysql mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction photosbyarelli | gzip > /root/backups/pba-$(date +%F).sql.gz
-cp /srv/pba/config/settings.json /root/backups/settings-$(date +%F).json   # config. de correo (contraseñas cifradas)
+cp "$DATA_DIR"/config/settings.json /root/backups/settings-$(date +%F).json   # config. de correo (contraseñas cifradas)
 ```
 
 Las migraciones solo avanzan: un rollback de imagen **no** deshace el esquema. Para cambios destructivos, haz

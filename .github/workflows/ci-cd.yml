@@ -9,7 +9,7 @@
 #
 #  Repository → Settings → Secrets and variables → Actions
 #    Variables:
-#      APP_DOMAIN               public host, e.g. areli.grid.nimbuscloud.mx (baked into the images)
+#      APP_DOMAIN               public host, e.g. photosbyareliii.com (baked into the images)
 #      PUBLIC_INDEXABLE         "false" on temporary domains, "true" on the official one
 #    Secrets:
 #      TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET   Tailscale OAuth client (tag:ci)
@@ -128,6 +128,13 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+
+      # Without it the images get "https://" as their URL and Astro only says "Invalid URL".
+      - name: Require APP_DOMAIN
+        env:
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+        run: |
+          [ -n "$APP_DOMAIN" ] || { echo "::error::Missing the repository variable APP_DOMAIN (docs/deploy.md §3)"; exit 1; }
 
       # One tag per commit makes an exact rollback possible: ./rollout.sh sha-<previous commit>
       - name: Compute tag

@@ -54,7 +54,8 @@ DATA_DIR="${DATA_DIR:-/srv/pba}"
   || die "no fullchain.pem/privkey.pem in $TLS_CERT_DIR (certificate for $APP_DOMAIN)"
 docker inspect "$NGINX_CONTAINER" >/dev/null 2>&1 || die "container $NGINX_CONTAINER not found (see docs/deploy.md §6)"
 [ -d "$NGINX_CONF_DIR" ] || die "$NGINX_CONF_DIR does not exist"
-[ -d "$DATA_DIR/photos" ] && [ -d "$DATA_DIR/mysql" ] || die "missing $DATA_DIR/{photos,mysql} (run deploy/server-setup.sh)"
+# Mounted, not just present: on the bare folder the photos would escape the size limit.
+mountpoint -q "$DATA_DIR/photos" && mountpoint -q "$DATA_DIR/mysql" || die "$DATA_DIR/{photos,mysql} not mounted (run deploy/setup-storage.sh)"
 
 docker network inspect nginx >/dev/null 2>&1 || {
   log "creating missing network: nginx"

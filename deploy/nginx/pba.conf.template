@@ -17,9 +17,8 @@
 #  Upstreams are variables + resolver 127.0.0.11 on purpose: nginx resolves the container name at
 #  request time, so this shared proxy still starts and reloads while our containers are down.
 #
-#  TLS: ${TLS_CERT_DIR}. For *.grid.nimbuscloud.mx a single-level name like areli.grid… is covered by
-#  the wildcard (a second level, admin.areli.grid…, would NOT be — that is why admin is a path).
-#  DNS: the wildcard *.grid already resolves to the server (grey cloud, not proxied).
+#  TLS: ${TLS_CERT_DIR}. Behind Cloudflare it holds a Cloudflare Origin Certificate, which only
+#  Cloudflare trusts: the DNS records must stay proxied (orange) with SSL mode Full (strict).
 # =============================================================================
 
 map $http_upgrade $pba_connection_upgrade {
@@ -35,8 +34,21 @@ limit_req_zone $binary_remote_addr zone=pba_book:10m rate=3r/m;
 # --- HTTP → HTTPS --------------------------------------------------------------
 server {
   listen 80;
-  server_name ${APP_DOMAIN};
-  return 301 https://$host$request_uri;
+  server_name ${APP_DOMAIN} www.${APP_DOMAIN};
+  return 301 https://${APP_DOMAIN}$request_uri;
+}
+
+# --- www → apex ----------------------------------------------------------------
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name www.${APP_DOMAIN};
+
+  ssl_certificate     ${TLS_CERT_DIR}/fullchain.pem;
+  ssl_certificate_key ${TLS_CERT_DIR}/privkey.pem;
+  ssl_protocols       TLSv1.2 TLSv1.3;
+
+  return 301 https://${APP_DOMAIN}$request_uri;
 }
 
 server {

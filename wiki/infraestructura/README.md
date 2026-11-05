@@ -15,10 +15,11 @@ CI/CD desde GitHub Actions, almacenamiento de fotos en disco.
 - **2026-10-24:** despliegue a `grid` preparado y probado en local: Dockerfiles, compose, vhost, rollout, CI/CD y
   runbook en `docs/deploy.md`. Ver [[2026-10-24-despliegue-grid]]. **Pendiente: el primer rollout real.**
 - El nginx de borde de Hetzner (`photosbyareliii.conf`) se eliminó; el plan de Hetzner quedó como histórico.
-- Sigue sin implementar: `deploy/setup-storage.sh` (disco de tamaño fijo, `docs/almacenamiento-fotos.md` §2).
+- **2026-11-05:** dominio `photosbyareliii.com` y disco de fotos de 35 GB. Ver [[2026-11-05-dominio-y-disco-35g]].
 
 ## Entradas de bitácora
 
+- [[2026-11-05-dominio-y-disco-35g]] — dominio oficial en Cloudflare, disco de 35 GB, causa del fallo de CI
 - [[2026-10-24-despliegue-grid]] — CI/CD por Tailscale, dominio y servidor como variables, ensayo local
 
 - [[2026-10-02-stack-hetzner-y-almacenamiento]] — stack, Hetzner en lugar de R2, disco con tamaño fijo, nginx y rutas

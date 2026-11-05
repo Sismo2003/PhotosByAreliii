@@ -68,7 +68,7 @@ services:
       STORAGE_PATH: /data/storage
       CONFIG_PATH: /data/config/settings.json # email settings Areli edits (docs/correos.md §3)
     volumes:
-      - ${DATA_DIR:-/srv/pba}/photos:/data/storage # photos live on the host disk, owned by uid 1000
+      - ${DATA_DIR:-/srv/pba}/photos:/data/storage # fixed-size disk (PHOTOS_SIZE, deploy/setup-storage.sh), owned by uid 1000
       - ${DATA_DIR:-/srv/pba}/config:/data/config # settings.json (+ .bak/.tmp), uid 1000, a few KB
     user: "1000:1000"
     read_only: true

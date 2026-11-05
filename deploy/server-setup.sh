@@ -3,7 +3,7 @@
 #  server-setup.sh — one-time (idempotent) preparation of a server for photosByArelli
 # -----------------------------------------------------------------------------
 #  Run it ON THE SERVER, as root, from the repo checkout (reached over Tailscale):
-#      sudo deploy/server-setup.sh                                     # folders, network, .env files
+#      sudo deploy/server-setup.sh                                     # disks, network, .env files
 #      sudo deploy/server-setup.sh --install-trigger --pubkey ci.pub   # + CI bot (trigger, sudoers, key)
 #      sudo deploy/server-setup.sh --install-trigger --create-bot-user --pubkey ci.pub   # new server
 #
@@ -66,12 +66,12 @@ DATA_DIR="$(grep -E '^DATA_DIR=' "$DEPLOY_DIR/.env" | tail -n1 | cut -d= -f2- ||
 DATA_DIR="${DATA_DIR:-/srv/pba}"
 [[ "$DATA_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "DATA_DIR invalid in deploy/.env"
 
-# --- 3. Data folders + shared network -------------------------------------------------------------
-mkdir -p "$DATA_DIR/photos" "$DATA_DIR/mysql" "$DATA_DIR/config"
-chown 1000:1000 "$DATA_DIR/photos" "$DATA_DIR/config"   # the API container runs as uid 1000
-chmod 750 "$DATA_DIR" "$DATA_DIR/photos"
-chmod 700 "$DATA_DIR/config"                             # email settings (SMTP password encrypted)
-log "data folders ready in $DATA_DIR (photos/ + config/ → uid 1000, mysql/ → managed by the mysql image)"
+# --- 3. Data disks + shared network -------------------------------------------------------------
+"$DEPLOY_DIR/setup-storage.sh"
+mkdir -p "$DATA_DIR/config"
+chown 1000:1000 "$DATA_DIR/config"   # the API container runs as uid 1000
+chmod 700 "$DATA_DIR/config"         # email settings (SMTP password encrypted)
+log "data ready in $DATA_DIR (photos/ disk + config/ → uid 1000, mysql/ disk → managed by the mysql image)"
 
 docker network inspect nginx >/dev/null 2>&1 || { docker network create nginx >/dev/null; log "created network: nginx"; }
 

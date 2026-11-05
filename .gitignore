@@ -49,6 +49,8 @@
 .env
 .env.*
 !.env.example
+# empty template, no secrets (checked)
+!deploy/.env.template
 # dev-only localhost origins, no secrets (checked)
 !admin/.env.development
 !client/.env.development

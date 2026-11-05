@@ -1,6 +1,6 @@
 # Especificación — almacenamiento de fotos, límite de disco y barra del admin
 
-Fecha: 2026-10-02 · Estado: **aprobada por el usuario**. **Implementado el 2026-10-04** en `Backend/services/storage.js` (§3–§5, §7), `Backend/middlewares/upload.middleware.js`, `Backend/services/gallery-cleanup.js` (§9) y las rutas `/api/admin/storage`: contrato en `docs/api-galleries.md`. **Falta** (infraestructura): archivos-disco, Docker y nginx de §2, el correo a Alexis de §8 y HEIC. Dudas en `docs/galleries-pendientes.md`.
+Fecha: 2026-10-02 · Estado: **aprobada por el usuario**. **Implementado el 2026-10-04** en `Backend/services/storage.js` (§3–§5, §7), `Backend/middlewares/upload.middleware.js`, `Backend/services/gallery-cleanup.js` (§9) y las rutas `/api/admin/storage`: contrato en `docs/api-galleries.md`. Archivos-disco de §2 en `deploy/setup-storage.sh`. **Falta**: el correo a Alexis de §8 y HEIC. Dudas en `docs/galleries-pendientes.md`.
 
 Para el agente que implemente la subida de fotos de galería o el despliegue en Docker. **Implementa exactamente esto**; si algo no se puede hacer así, pregunta antes de cambiarlo.
 
@@ -53,6 +53,8 @@ chown -R 1000:1000 /srv/pba/photos   # el usuario no-root del contenedor del bac
 - Alternativa equivalente: un **Hetzner Volume** o una partición dedicada en lugar del archivo-disco. Cuesta dinero (Volume) o hay que planearla al instalar el sistema (partición); el archivo-disco es gratis.
 
 ### 2.3 Reparto del disco (servidor de 80 GB)
+
+> **Producción (`grid`):** fotos **35 GB** y MySQL 10 GB en `/mnt/main/pba` (`deploy/setup-storage.sh`). El reparto de abajo era el plan original.
 
 Los tamaños se definen en `deploy/.env` (`PHOTOS_SIZE`, `MYSQL_SIZE`, `MAIL_SIZE`) y los crea `deploy/setup-storage.sh` (`docs/correos.md` §8).
 
