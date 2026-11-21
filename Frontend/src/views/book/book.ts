@@ -26,6 +26,7 @@ type Data = {
   extras: Record<string, string>; // outfit / extra30 → translated label
   locations: Record<string, string>; // PRESET / CAMPUS / STUDIO → card name
   sun: { lat: number; lng: number };
+  photoReleaseVersion: string; // PHOTO_RELEASE.version of the policy linked from the checkbox
 };
 
 type State = {
@@ -46,14 +47,14 @@ type State = {
   schoolAndColors: string;
   photosNeededBy: string;
   inspo: string;
-  sharePermission: string;
+  photoRelease: boolean; // opt-in to the photo release policy (unchecked = photos stay private)
   doNotPostNotes: string;
   clientNotes: string;
   minorConsent: boolean;
   policyAccepted: boolean;
 };
 
-const TEXT_FIELDS = ["place", "firstName", "lastName", "email", "phone", "partySize", "heardFrom", "schoolAndColors", "photosNeededBy", "inspo", "sharePermission", "doNotPostNotes", "clientNotes"] as const;
+const TEXT_FIELDS = ["place", "firstName", "lastName", "email", "phone", "partySize", "heardFrom", "schoolAndColors", "photosNeededBy", "inspo", "doNotPostNotes", "clientNotes"] as const;
 
 const blankState = (): State => ({
   serviceSlug: null,
@@ -73,7 +74,7 @@ const blankState = (): State => ({
   schoolAndColors: "",
   photosNeededBy: "",
   inspo: "",
-  sharePermission: "",
+  photoRelease: false,
   doNotPostNotes: "",
   clientNotes: "",
   minorConsent: false,
@@ -453,7 +454,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
 
   function renderDetails() {
     $("[data-only-graduation]").hidden = state.serviceSlug !== "graduation";
-    $("[data-only-partial]").hidden = state.sharePermission !== "PARTIAL" && state.sharePermission !== "NO";
+    $("[data-only-release]").hidden = !state.photoRelease;
   }
 
   // ─── Step 5 · Review ────────────────────────────────────────────────────
@@ -468,6 +469,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
       [S.steps.date, start ? `${start.toLocaleString(DateTime.DATE_HUGE)} · ${start.toLocaleString(DateTime.TIME_SIMPLE)}` : "—", 2],
       [S.steps.location, locationName() ?? "—", 3],
       [S.s5.client, [`${state.firstName.trim()} ${state.lastName.trim()}`.trim(), state.email.trim(), state.phone.trim()].filter(Boolean).join(" · "), 4],
+      [S.s5.photos, !state.photoRelease ? S.s5.photosPrivate : state.doNotPostNotes.trim() ? fill(S.s5.photosSharedExcept, { notes: state.doNotPostNotes.trim() }) : S.s5.photosShared, 4],
     ];
     $("[data-review]").replaceChildren(
       ...rows.map(([label, value, target]) =>
@@ -619,8 +621,10 @@ export function mountBooking(root: HTMLElement, D: Data) {
       schoolAndColors: svc.slug === "graduation" ? trimmed(state.schoolAndColors) : null,
       photosNeededBy: state.photosNeededBy || null,
       inspo: trimmed(state.inspo),
-      sharePermission: state.sharePermission || null,
-      doNotPostNotes: state.sharePermission === "PARTIAL" || state.sharePermission === "NO" ? trimmed(state.doNotPostNotes) : null,
+      // The server derives sharePermission (YES / PARTIAL / NO) from these and stores the signature.
+      photoRelease: state.photoRelease === true,
+      photoReleaseVersion: state.photoRelease === true ? D.photoReleaseVersion : null,
+      doNotPostNotes: state.photoRelease === true ? trimmed(state.doNotPostNotes) : null,
       clientNotes: trimmed(state.clientNotes),
       minorConsent: state.minorConsent,
       policyAccepted: state.policyAccepted,
@@ -721,8 +725,8 @@ export function mountBooking(root: HTMLElement, D: Data) {
       if (t.value === "CAMPUS" || t.value === "OTHER") $<HTMLInputElement>("input[name=place]").focus();
     } else if (t.name === "minorConsent") state.minorConsent = t.checked;
     else if (t.name === "policyAccepted") state.policyAccepted = t.checked;
-    else if (t.name === "sharePermission") {
-      state.sharePermission = t.value;
+    else if (t.name === "photoRelease") {
+      state.photoRelease = t.checked;
       renderDetails();
     }
     save();
@@ -792,6 +796,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
       for (const input of $$<HTMLInputElement>(`[name="${name}"]`, form)) input.value = state[name] ?? "";
     }
     $<HTMLInputElement>("input[name=minorConsent]").checked = state.minorConsent;
+    $<HTMLInputElement>("input[name=photoRelease]").checked = state.photoRelease === true;
     $<HTMLInputElement>("input[name=photosNeededBy]").min = studioToday().toISODate()!;
   }
 

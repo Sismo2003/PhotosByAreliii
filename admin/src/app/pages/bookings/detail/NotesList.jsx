@@ -20,6 +20,11 @@ export function NotesList({ booking, skipParty }) {
     booking.photosNeededBy && ["Photos needed by", formatDay(booking.photosNeededBy, "LLL d, yyyy")],
     booking.sharePermission && ["Sharing", SHARE[booking.sharePermission] ?? booking.sharePermission],
     booking.doNotPostNotes && ["Don't post", booking.doNotPostNotes],
+    // Proof of the opt-in on /book (photo release policy, /photo-release): when and which version.
+    booking.photoReleaseAt && [
+      "Photo release",
+      `Signed ${formatDate(booking.photoReleaseAt, "LLL d, yyyy")}${booking.photoReleaseVersion ? ` · policy of ${booking.photoReleaseVersion}` : ""}`,
+    ],
     booking.minorConsentAt && ["Minor consent", formatDate(booking.minorConsentAt, "LLL d, yyyy")],
     booking.privateNotes && ["Private notes", booking.privateNotes],
   ].filter(Boolean);

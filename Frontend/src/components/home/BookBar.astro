@@ -1,0 +1,41 @@
+---
+// Phones/tablets only: a bar pinned to the bottom with the starting price and "Book a session". It slides
+// in once the hero's button has scrolled away and hides again over the footer, so booking is always one
+// tap away without covering the first screen or the footer links. Without JS it never shows (the hero
+// button is still there). While hidden it is `inert` (no tab stop, ignored by screen readers).
+import { SHARED_VARS } from "../../data/site";
+import { localizePath, useT, type Lang } from "../../i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const { t } = useT(lang, SHARED_VARS);
+---
+
+<div
+  data-book-bar
+  inert
+  class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-line bg-paper/95 opacity-0 backdrop-blur-md transition-[translate,opacity] duration-300 ease-reveal data-[shown]:translate-y-0 data-[shown]:opacity-100 lg:hidden"
+>
+  <div class="page-x flex items-center justify-between gap-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+    <span class="text-[17px] leading-6"><em class="text-muted">{t("common.from")}</em> {SHARED_VARS.from}</span>
+    <a href={localizePath("/book/", lang)} class="btn btn-primary h-11 px-6">{t("common.bookSession")}</a>
+  </div>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-book-bar]");
+  const cta = document.querySelector("[data-hero-cta]");
+  const footer = document.querySelector("footer");
+  if (bar && cta && "IntersectionObserver" in window) {
+    // Until the first callback the hero button counts as visible, so the bar never flashes on load.
+    let ctaInView = true;
+    let footerNear = false;
+    const update = () => {
+      const show = !ctaInView && !footerNear;
+      bar.toggleAttribute("data-shown", show);
+      bar.inert = !show;
+    };
+    new IntersectionObserver(([e]) => ((ctaInView = e.isIntersecting), update())).observe(cta);
+    // Hide a bit BEFORE the footer arrives, so the bar never sits on the last button of the page.
+    if (footer) new IntersectionObserver(([e]) => ((footerNear = e.isIntersecting), update()), { rootMargin: "0px 0px 120px 0px" }).observe(footer);
+  }
+</script>

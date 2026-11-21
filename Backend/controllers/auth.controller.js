@@ -7,6 +7,7 @@ import { nowForDb } from '../utils/date.js';
 import { PASSWORD_MAX, checkPassword } from '../utils/password-rules.js';
 import { HttpError, sendError } from '../utils/http.js';
 import { queueEmail } from '../services/email/outbox.js';
+import { checkResetToken, requestReset, resetPassword } from '../services/password-reset.js';
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -147,5 +148,42 @@ export const changePassword = async (req, res) => {
     res.status(200).json({ message: 'Password updated', data: publicUser({ ...user, mustChangePassword: false }), error: false });
   } catch (error) {
     sendError(res, error, 'Could not change the password');
+  }
+};
+
+// ─── Forgot password (docs/recuperar-password-plan.md) ─────────────────
+// Never answers differently for an account we don't have: same 200, same wait, same cap.
+
+// POST /api/auth/forgot-password { identifier } → { retryAt, remaining }
+export const forgotPassword = async (req, res) => {
+  try {
+    const data = await requestReset(req.body?.identifier ?? req.body?.email);
+    res.set('Cache-Control', 'no-store');
+    res.status(200).json({ message: 'If we have an account with that email or phone, we sent a link to its email', data, error: false });
+  } catch (error) {
+    sendError(res, error, 'Could not send the link');
+  }
+};
+
+// POST /api/auth/reset-password/check { token } → names for the live "no name" rule.
+export const checkResetLink = async (req, res) => {
+  try {
+    const data = await checkResetToken(req.body?.token);
+    res.set('Cache-Control', 'no-store');
+    res.status(200).json({ message: 'Link is valid', data, error: false });
+  } catch (error) {
+    sendError(res, error, 'Invalid link');
+  }
+};
+
+// POST /api/auth/reset-password { token, newPassword } — every session ends; they sign in again.
+export const resetPasswordWithLink = async (req, res) => {
+  try {
+    await resetPassword(req.body?.token, req.body?.newPassword);
+    res.clearCookie(COOKIE_NAME, COOKIE_OPTIONS);
+    res.set('Cache-Control', 'no-store');
+    res.status(200).json({ message: 'Password updated. Sign in with your new password.', data: null, error: false });
+  } catch (error) {
+    sendError(res, error, 'Could not reset the password');
   }
 };

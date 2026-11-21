@@ -12,6 +12,10 @@ export const PUBLIC_LANGS = ['en', 'es'];
 const HEARD_FROM = ['INSTAGRAM', 'FRIEND', 'GOOGLE', 'TIKTOK', 'RETURNING_CLIENT', 'OTHER'];
 const PARTY_SIZES = ['JUST_ME', 'TWO', 'THREE_TO_FIVE', 'SIX_TO_EIGHT'];
 const SHARE_PERMISSIONS = ['YES', 'PARTIAL', 'NO'];
+// Versions of the photo release policy (Frontend /photo-release, `PHOTO_RELEASE.version` in
+// shared/services.js). Add the new date here when the policy text changes; keep the old ones so a
+// request from a page loaded before the change is still accepted and records what that person saw.
+export const PHOTO_RELEASE_VERSIONS = ['2026-11-19'];
 // "Somewhere else" is OTHER with a place typed; the three cards are PRESET (park), CAMPUS and STUDIO.
 const LOCATION_KINDS = ['PRESET', 'CAMPUS', 'STUDIO', 'OTHER'];
 
@@ -81,6 +85,19 @@ export const publicBookingBody = body({
     .nullable()
     .test('day', 'Enter a valid date', (v) => v == null || v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && DateTime.fromISO(v, { zone: STUDIO_ZONE }).isValid)),
   inspo: text(1000, 'Inspo').nullable(),
+  // Photo release: an opt-in checkbox. Ticked = the client signs the policy version they saw; the
+  // server derives sharePermission from it (YES, or PARTIAL with doNotPostNotes). Unticked = NO.
+  photoRelease: yup.boolean().strict().default(false),
+  photoReleaseVersion: yup
+    .string()
+    .strict()
+    .nullable()
+    .when('photoRelease', {
+      is: true,
+      then: (s) => s.required('photoReleaseVersion is required').oneOf(PHOTO_RELEASE_VERSIONS, 'Unknown photo release version — reload the page'),
+    }),
+  // Sent by /book pages from before the photo release (2026-11-19). Ignored: without a signed release
+  // the booking is stored as NO.
   sharePermission: oneOf(SHARE_PERMISSIONS, 'sharePermission').nullable(),
   doNotPostNotes: text(500, 'Anything you don’t want posted').nullable(),
   clientNotes: text(2000, 'Notes').nullable(),

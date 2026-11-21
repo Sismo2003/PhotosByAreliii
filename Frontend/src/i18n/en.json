@@ -13,6 +13,8 @@
     "privacyDescription": "How {brand} collects, uses and protects your information on this website, in bookings and in private galleries.",
     "termsTitle": "Terms of use",
     "termsDescription": "Terms for using the {brand} website, client galleries and photographs.",
+    "releaseTitle": "Photo release policy",
+    "releaseDescription": "When {brand} may share photos from your session on its website and social media, what it never does, and how to withdraw your permission.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "This page doesn’t exist."
   },
@@ -63,7 +65,7 @@
   ],
   "home": {
     "eyebrow": "Portrait photographer · {region}",
-    "lead": "Graduations, birthdays, maternity, family, solo and branding portraits. Photos that feel like <em>you</em> — taken with <em>care</em>, delivered to your own <em>private gallery</em>.",
+    "lead": "Graduations, birthdays, maternity, family, solo and branding portraits. Photos that feel like <em>you</em> — taken with <em>care</em>.",
     "momentsTitle": "Moments",
     "momentsLead": "A few favorite frames — <em>scroll</em> to flip through them.",
     "play": "Play",
@@ -75,7 +77,9 @@
     "portfolioLead": "Recent sessions, <em>mostly golden hour</em>.",
     "filterAll": "All",
     "filters": "Filter the portfolio",
-    "servicesTitle": "Services"
+    "servicesTitle": "Services",
+    "heroNote": "Sessions <em>from</em> {from} · a {deposit}% deposit holds your date.",
+    "momentsLeadTouch": "A few favorite frames — <em>swipe</em> to flip through them."
   },
   "categories": {
     "graduation": "Graduation",
@@ -422,7 +426,7 @@
         "items": [
           "Galleries are private: only you (with your sign-in or the gallery password) and {owner} can see them.",
           "Photos are deleted when your gallery expires; we email you before that happens so you can download them.",
-          "We only post your photos publicly if you gave permission when booking."
+          "We only post your photos publicly if you agreed to the photo release policy when booking, and you can withdraw that permission at any time."
         ]
       },
       {
@@ -483,6 +487,86 @@
         "title": "Contact",
         "items": [
           "{email}"
+        ]
+      }
+    ]
+  },
+  "release": {
+    "h1": "Photo release policy",
+    "updated": "Version of {date}",
+    "intro": "This policy explains when and how {legal} (“we”) may show photos from your session in public. Sharing is optional: it only happens if you tick the photo-release box when you book, and you can change your mind at any time.",
+    "sections": [
+      {
+        "title": "It is your choice",
+        "items": [
+          "Agreeing is not a condition of booking. The price, the session and your private gallery are exactly the same whether you agree or not.",
+          "If you leave the box unchecked, your photos stay private: only you and {owner} can see them in your gallery.",
+          "Ticking the box when you book is your electronic signature on this release. We keep a record of the date, your booking and the version of this policy you agreed to."
+        ]
+      },
+      {
+        "title": "What you allow when you agree",
+        "items": [
+          "You give {legal} a non-exclusive, royalty-free permission to use photos from your session, and your likeness as it appears in them, to show and promote its photography: on the {brand} website, on its own social media accounts, in its online and printed portfolio, and in its own ads.",
+          "Photos may be cropped or resized for each place they appear, but they are never edited in a way that changes how you look or shows you in a false or embarrassing way.",
+          "This use is unpaid, and you don’t need to approve each post in advance."
+        ]
+      },
+      {
+        "title": "What we never do",
+        "items": [
+          "Sell or license your photos to anyone else, put them on stock-photo sites, or let another business use them to advertise its products.",
+          "Use your photos to train artificial-intelligence models, or allow anyone else to.",
+          "Publish your full name, address, phone number, email or booking details. We only tag or name you if you say it’s OK.",
+          "Post anything you asked us not to (for example, kids’ faces)."
+        ]
+      },
+      {
+        "title": "Minors",
+        "items": [
+          "For anyone under {age}, only a parent or legal guardian can agree. By ticking the box for a minor’s session, you confirm you are that parent or guardian.",
+          "We never name a minor or share where they live or go to school."
+        ]
+      },
+      {
+        "title": "Other people in your photos",
+        "items": [
+          "If other adults are part of your session, by agreeing you confirm they agree to be shown too.",
+          "Anyone who appears in a published photo can ask us to take it down, even if they didn’t make the booking."
+        ]
+      },
+      {
+        "title": "Changing your mind",
+        "items": [
+          "You can withdraw or limit your permission at any time by writing to {email}. It costs nothing and doesn’t affect your booking or your gallery.",
+          "We take the photos down from our website and from our own social media posts within {removalDays} days of your request.",
+          "Withdrawing doesn’t undo what already happened: printed material already handed out, and copies that other people saved, shared or reposted, are outside our control."
+        ]
+      },
+      {
+        "title": "Social media platforms",
+        "items": [
+          "Photos posted on platforms such as Instagram or Facebook are also covered by those platforms’ own terms, which give them a license to host and show what is posted. After we delete a post, how fast copies disappear depends on the platform."
+        ]
+      },
+      {
+        "title": "Copyright",
+        "items": [
+          "The photos are © {legal}. This release is only about showing your image; it doesn’t change the license you have to use your own photos (see the Terms of use)."
+        ]
+      },
+      {
+        "title": "How long it lasts and changes",
+        "items": [
+          "Your permission lasts until you withdraw it.",
+          "If we change this policy, the new version only applies to people who agree to it. We won’t use your photos in a new way without asking you again."
+        ]
+      },
+      {
+        "title": "Law and contact",
+        "items": [
+          "This policy is governed by the laws of the State of Arizona and applicable U.S. federal law.",
+          "Questions or take-down requests: {email}."
         ]
       }
     ]
@@ -577,12 +661,9 @@
       "when": "When do you need your photos?",
       "inspo": "Inspo · links or ideas",
       "inspoHint": "Pinterest, Instagram or a few words",
-      "share": "Can I share your photos?",
-      "shareOptions": {
-        "YES": "Yes, you can post them",
-        "PARTIAL": "Yes, but not everything",
-        "NO": "No, keep them private"
-      },
+      "release": "Yes, photos from my session may be shared on the {brand} website and social media, under the {policy}.",
+      "releaseLink": "photo release policy",
+      "releaseHint": "Optional. Leave it unchecked and your photos stay private — your booking is the same either way.",
       "noShare": "Anything you don’t want posted?",
       "noShareHint": "e.g. kids’ faces",
       "notes": "Anything I should know?",
@@ -596,6 +677,10 @@
       "lead": "Check everything and send your request. Nothing is charged today.",
       "edit": "Edit",
       "client": "Client",
+      "photos": "Your photos",
+      "photosShared": "May be shared (photo release)",
+      "photosSharedExcept": "May be shared, except: {notes}",
+      "photosPrivate": "Private — not shared",
       "how": "How it works from here",
       "howItems": [
         {
@@ -695,6 +780,7 @@
     "services": "Services",
     "privacy": "Privacy",
     "terms": "Terms",
+    "release": "Photo release",
     "policies": "Policies",
     "rights": "All rights reserved."
   },

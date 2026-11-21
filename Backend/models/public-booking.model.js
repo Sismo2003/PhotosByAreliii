@@ -209,8 +209,11 @@ class PublicBookingModel {
           clientNotes: orNull(input.clientNotes),
           inspo: orNull(input.inspo),
           photosNeededBy: orNull(input.photosNeededBy) ? DateTime.fromISO(input.photosNeededBy, { zone: 'utc' }).toJSDate() : null,
-          sharePermission: input.sharePermission ?? null,
-          doNotPostNotes: input.sharePermission === 'YES' ? null : orNull(input.doNotPostNotes),
+          // Public sharing only with the signed photo release; its limits go in doNotPostNotes.
+          sharePermission: input.photoRelease ? (orNull(input.doNotPostNotes) ? 'PARTIAL' : 'YES') : 'NO',
+          doNotPostNotes: input.photoRelease ? orNull(input.doNotPostNotes) : null,
+          photoReleaseAt: input.photoRelease ? now.toJSDate() : null,
+          photoReleaseVersion: input.photoRelease ? input.photoReleaseVersion : null,
           minorConsentAt: input.minorConsent ? now.toJSDate() : null,
           policyAcceptedAt: now.toJSDate(),
           extras: { create: price.extraLines },

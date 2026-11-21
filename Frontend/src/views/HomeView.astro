@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import BookBar from "../components/home/BookBar.astro";
 import Hero from "../components/home/Hero.astro";
 import Moments from "../components/home/Moments.astro";
 import Portfolio from "../components/home/Portfolio.astro";
@@ -13,13 +14,21 @@ const { t } = useT(lang, SHARED_VARS);
 
 <Layout lang={lang} title={`${SHARED_VARS.brand} · ${t("meta.homeTitle")}`} description={t("meta.homeDescription")}>
   <Hero lang={lang} />
-  <Moments lang={lang} />
-  <Portfolio lang={lang} />
-  <section id="services" class="page-x container-site py-[72px] lg:py-[120px]">
-    <div class="mb-4 flex items-baseline justify-between lg:mb-7">
-      <h2 class="eyebrow m-0">{t("home.servicesTitle")}</h2>
-      <a href={localizePath("/services/", lang)} class="link-line">{t("common.allServices")}</a>
+  {/* Phones/tablets: Services (with prices) before the Portfolio, so someone ready to book sees the
+      options first; desktop keeps the design's order (Portfolio, then Services). Each section sits in
+      its own wrapper: a flex item with auto margins (container-site) would shrink to its content. */}
+  <div class="flex flex-col">
+    <div><Moments lang={lang} /></div>
+    <div class="max-lg:order-last max-lg:pb-[72px]"><Portfolio lang={lang} /></div>
+    <div>
+      <section id="services" class="page-x container-site py-[72px] max-lg:pb-0 lg:py-[120px]">
+        <div class="mb-4 flex items-baseline justify-between lg:mb-7">
+          <h2 class="eyebrow m-0">{t("home.servicesTitle")}</h2>
+          <a href={localizePath("/services/", lang)} class="link-line">{t("common.allServices")}</a>
+        </div>
+        <ServiceRows lang={lang} variant="grid" />
+      </section>
     </div>
-    <ServiceRows lang={lang} variant="grid" />
-  </section>
+  </div>
+  <BookBar lang={lang} />
 </Layout>

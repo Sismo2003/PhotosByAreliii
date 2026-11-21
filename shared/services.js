@@ -60,4 +60,14 @@ export const POLICY = {
   minorAge: 18,
 };
 
+// Photo release policy (/photo-release). `version` = the date its text last changed: shown on the page,
+// sent with the /book checkbox and stored on the booking as proof of what the client agreed to. When
+// the text changes, set the new date here AND add it to PHOTO_RELEASE_VERSIONS in
+// Backend/validators/public-booking.schemas.js. `removalDays` = how fast photos come down after a
+// client withdraws.
+export const PHOTO_RELEASE = {
+  version: "2026-11-19",
+  removalDays: 7,
+};
+
 export const serviceBySlug = (slug) => SERVICES.find((s) => s.slug === slug);

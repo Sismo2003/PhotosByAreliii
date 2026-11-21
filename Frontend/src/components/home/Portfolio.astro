@@ -1,6 +1,8 @@
 ---
 // Home portfolio (Main.dc.html #portfolio): staggered columns (4 desktop, 2 phone) with a filter per
-// service. Without JS every photo shows; with JS the filter hides the others.
+// service. Phones/tablets show only the first MOBILE_CAP photos of the current filter (smaller, so the
+// page stays short) and the button leads to the rest. Without JS: every photo on desktop, the first
+// MOBILE_CAP on phones; with JS the filter hides the others.
 import Photo from "../site/Photo.astro";
 import { SERVICES } from "../../data/site";
 import { PORTFOLIO } from "../../data/photos";
@@ -9,7 +11,9 @@ import { localizePath, useT, type Lang } from "../../i18n";
 const { lang } = Astro.props as { lang: Lang };
 const { t } = useT(lang);
 // Heights give the grid its rhythm (the design varies them per column).
-const HEIGHTS = ["h-[230px] lg:h-[360px]", "h-[200px] lg:h-[300px]", "h-[190px] lg:h-[280px]", "h-[220px] lg:h-[340px]", "h-[240px] lg:h-[380px]"];
+const HEIGHTS = ["h-[190px] lg:h-[360px]", "h-[160px] lg:h-[300px]", "h-[150px] lg:h-[280px]", "h-[180px] lg:h-[340px]", "h-[200px] lg:h-[380px]"];
+/** Photos per filter on phones/tablets (keep in sync with the script below). */
+const MOBILE_CAP = 8;
 const used = new Set(PORTFOLIO.map((p) => p.photo.service));
 const filters = SERVICES.filter((s) => used.has(s.slug));
 ---
@@ -35,7 +39,7 @@ const filters = SERVICES.filter((s) => used.has(s.slug));
   <div class="columns-2 gap-3 lg:columns-4 lg:gap-4">
     {
       PORTFOLIO.map((item, k) => (
-        <figure data-service={item.photo.service} class="m-0 mb-3 flex break-inside-avoid flex-col gap-2 lg:mb-4">
+        <figure data-service={item.photo.service} data-more={k >= MOBILE_CAP ? "" : undefined} class="m-0 mb-3 flex break-inside-avoid flex-col gap-2 lg:mb-4">
           <a href={localizePath(`/services/${item.photo.service}/`, lang)} class="block">
             <Photo photo={item.photo} lang={lang} sizes="(min-width: 1024px) 300px, 50vw" widths={[300, 450, 600, 900]} class:list={["w-full", HEIGHTS[k % HEIGHTS.length], item.frame && "print-frame box-border"]} />
           </a>
@@ -50,7 +54,18 @@ const filters = SERVICES.filter((s) => used.has(s.slug));
   </div>
 </section>
 
+<style>
+  /* Phones/tablets: only the first MOBILE_CAP photos of the current filter. */
+  @media (max-width: 1023.98px) {
+    [data-more] {
+      display: none;
+    }
+  }
+</style>
+
 <script>
+  const MOBILE_CAP = 8; // same as in the frontmatter
+
   for (const root of document.querySelectorAll<HTMLElement>("[data-portfolio]")) {
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
     const items = [...root.querySelectorAll<HTMLElement>("[data-service]")];
@@ -65,7 +80,12 @@ const filters = SERVICES.filter((s) => used.has(s.slug));
           x.classList.toggle("border-transparent", !on);
           x.classList.toggle("text-muted", !on);
         });
-        items.forEach((it) => (it.hidden = !!f && it.dataset.service !== f));
+        let shown = 0;
+        items.forEach((it) => {
+          const match = !f || it.dataset.service === f;
+          it.hidden = !match;
+          it.toggleAttribute("data-more", match && shown++ >= MOBILE_CAP);
+        });
       }),
     );
   }

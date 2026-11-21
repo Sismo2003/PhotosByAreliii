@@ -10,7 +10,7 @@
 import Layout from "../layouts/Layout.astro";
 import Photo from "../components/site/Photo.astro";
 import PolicyList from "../components/service/PolicyList.astro";
-import { CONTACT, EXTRAS, SERVICES, SHARED_VARS, SOCIAL } from "../data/site";
+import { CONTACT, EXTRAS, PHOTO_RELEASE, SERVICES, SHARED_VARS, SOCIAL } from "../data/site";
 import { SERVICE_PHOTOS, photo } from "../data/photos";
 import { localizePath, useT, type Lang } from "../i18n";
 import { money } from "../utils/money";
@@ -22,7 +22,7 @@ const email = CONTACT.emails?.primary;
 const instagram = SOCIAL.instagramHandle;
 
 // Placeholders the browser fills (with the API's numbers or the visitor's answers) stay as they are.
-const LIVE = Object.fromEntries(["n", "name", "time", "hours", "deposit", "code", "date", "place", "email", "amount"].map((k) => [k, `{${k}}`]));
+const LIVE = Object.fromEntries(["n", "name", "time", "hours", "deposit", "code", "date", "place", "email", "amount", "notes"].map((k) => [k, `{${k}}`]));
 
 const LOCATIONS = [
   { kind: "PRESET", key: "park", photo: photo("family-superstition-mountains") },
@@ -41,6 +41,8 @@ const data = {
   })),
   extras: Object.fromEntries(EXTRAS.map((e) => [e.key, t(`extras.${e.key}`)])),
   locations: { PRESET: t("book.s3.park.name"), CAMPUS: t("book.s3.campus.name"), STUDIO: t("book.s3.studio.name") },
+  // Version of the photo release the visitor sees; sent with the checkbox, stored with the booking.
+  photoReleaseVersion: PHOTO_RELEASE.version,
   // Where "sunset" is computed: the Phoenix area, where most sessions happen.
   sun: { lat: 33.4484, lng: -112.074 },
 };
@@ -53,7 +55,10 @@ const helloSms = CONTACT.phoneE164 ? smsHref(CONTACT.phoneE164, t("book.message.
 const helloMail = email ? `mailto:${email}?subject=${encodeURIComponent(t("book.h1"))}&body=${encodeURIComponent(t("book.message.hello"))}` : undefined;
 const peopleOptions = tl<Record<string, string>>("book.s4.peopleOptions");
 const heardOptions = tl<Record<string, string>>("book.s4.heardOptions");
-const shareOptions = tl<Record<string, string>>("book.s4.shareOptions");
+// Photo release checkbox: the label links to the policy (new tab, so the form keeps its state).
+const releaseLabel = t("book.s4.release", {
+  policy: `<a href="${localizePath("/photo-release/", lang)}" target="_blank" rel="noopener" class="underline">${t("book.s4.releaseLink")}</a>`,
+});
 const howItems = tl<{ title: string; text: string }[]>("book.s5.howItems");
 const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
 ---
@@ -253,18 +258,6 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
               <input id="book-inspo" name="inspo" type="text" maxlength="1000" placeholder={t("book.s4.inspoHint")} class="field-input" aria-describedby="err-inspo" />
               <p id="err-inspo" data-error-for="inspo" hidden class={err}></p>
             </div>
-            <div class="flex flex-col gap-1">
-              <label for="book-share" class="field-label">{t("book.s4.share")}</label>
-              <select id="book-share" name="sharePermission" class="field-input">
-                <option value="">{t("book.s4.choose")}</option>
-                {Object.entries(shareOptions).map(([v, label]) => <option value={v}>{label}</option>)}
-              </select>
-            </div>
-            <div data-only-partial hidden class="flex flex-col gap-1">
-              <label for="book-noshare" class="field-label">{t("book.s4.noShare")}</label>
-              <input id="book-noshare" name="doNotPostNotes" type="text" maxlength="500" placeholder={t("book.s4.noShareHint")} class="field-input" aria-describedby="err-noshare" />
-              <p id="err-noshare" data-error-for="doNotPostNotes" hidden class={err}></p>
-            </div>
             <div class="flex flex-col gap-1 sm:col-span-2">
               <label for="book-notes" class="field-label">{t("book.s4.notes")} <span class="normal-case tracking-normal">· {t("book.s4.optional")}</span></label>
               <textarea id="book-notes" name="clientNotes" maxlength="2000" placeholder={t("book.s4.notesHint")} class="field-input" aria-describedby="err-notes"></textarea>
@@ -274,6 +267,20 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
               <input type="checkbox" name="minorConsent" class="mt-0.5 size-5 shrink-0 accent-ink" />
               <span>{t("book.s4.minor")}</span>
             </label>
+            <!-- Photo release: optional opt-in (never pre-checked, never required). Tapping the link inside
+                 the label opens the policy in a new tab without ticking the box (HTML label behavior). -->
+            <div class="flex flex-col gap-1.5 border-t border-line pt-5 sm:col-span-2">
+              <label class="flex cursor-pointer items-start gap-3.5 text-base leading-6">
+                <input type="checkbox" name="photoRelease" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby="book-release-hint" />
+                <span set:html={releaseLabel} />
+              </label>
+              <p id="book-release-hint" class="m-0 pl-[34px] text-sm leading-5 text-muted">{t("book.s4.releaseHint")}</p>
+            </div>
+            <div data-only-release hidden class="flex flex-col gap-1 sm:col-span-2">
+              <label for="book-noshare" class="field-label">{t("book.s4.noShare")} <span class="normal-case tracking-normal">· {t("book.s4.optional")}</span></label>
+              <input id="book-noshare" name="doNotPostNotes" type="text" maxlength="500" placeholder={t("book.s4.noShareHint")} class="field-input" aria-describedby="err-noshare" />
+              <p id="err-noshare" data-error-for="doNotPostNotes" hidden class={err}></p>
+            </div>
             <!-- Honeypot: hidden from people and screen readers; bots fill it. -->
             <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
               <label for="book-website">{t("book.s4.website")}</label>

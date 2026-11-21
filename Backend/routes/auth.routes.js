@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
-import { login, logout, me, changePassword } from '../controllers/auth.controller.js';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { changePassword, checkResetLink, forgotPassword, login, logout, me, resetPasswordWithLink } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
@@ -20,9 +20,27 @@ const changePasswordLimit = rateLimit({
     res.status(429).json({ error_message: 'Too many attempts. Try again in a few minutes.', message: 'Too many requests', error: true }),
 });
 
+// Per IP, on top of the per-email/phone limits in services/password-reset.js (those live in the
+// database): stops one connection from sweeping many addresses. In memory.
+const perIp = (name, windowMs, limit) =>
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req) => `${name}:${ipKeyGenerator(req.ip)}`,
+    handler: (_req, res) =>
+      res.status(429).json({ error_message: 'Too many requests from this connection. Try again later.', message: 'Too many requests', error: true, details: { code: 'RATE_LIMITED' } }),
+  });
+const forgotLimit = perIp('forgot', 60 * 60 * 1000, 20);
+const resetLimit = perIp('reset', 15 * 60 * 1000, 10);
+
 router.post('/login', login);
 router.post('/logout', logout);
 router.get('/me', requireAuth, me);
 router.post('/change-password', requireAuth, changePasswordLimit, changePassword);
+router.post('/forgot-password', forgotLimit, forgotPassword);
+router.post('/reset-password/check', resetLimit, checkResetLink);
+router.post('/reset-password', resetLimit, resetPasswordWithLink);
 
 export default router;

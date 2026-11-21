@@ -1,7 +1,9 @@
 ---
-// "Moments" (Main.dc.html): a strip of frames where the current one opens wide. It advances with the
-// page scroll and on a timer (paused by "Pause", by any manual pick, and by prefers-reduced-motion).
-// Desktop shows 10 frames, phones the first 6. Works without JS: the first frame stays open.
+// "Moments" (Main.dc.html): a strip of frames where the current one opens wide. It advances on a timer
+// (paused by "Pause", by any manual pick, and by prefers-reduced-motion), by swiping, with ←/→, and on
+// desktop also with the page scroll. Desktop shows 10 frames; phones/tablets the first 6, where the
+// closed frames are thin slivers so the open photo gets almost the whole width. The open frame is the
+// one with aria-pressed="true" (CSS below), so it works without JS: the first frame stays open.
 import Photo from "../site/Photo.astro";
 import { MOMENTS } from "../../data/photos";
 import { useT, type Lang } from "../../i18n";
@@ -15,12 +17,13 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
   <div class="mb-5 flex items-end justify-between lg:mb-8">
     <div>
       <h2 class="eyebrow m-0">{t("home.momentsTitle")}</h2>
-      <p class="mt-1.5 mb-0 text-[19px] leading-7 lg:mt-2 lg:text-[21px] lg:leading-8" set:html={t("home.momentsLead")} />
+      <p class="mt-1.5 mb-0 text-[19px] leading-7 lg:hidden" set:html={t("home.momentsLeadTouch")} />
+      <p class="mt-2 mb-0 hidden text-[21px] leading-8 lg:block" set:html={t("home.momentsLead")} />
     </div>
     <span data-counter class="eyebrow hidden text-muted lg:inline">01 / {String(MOMENTS.length).padStart(2, "0")}</span>
   </div>
 
-  <div class="flex h-[460px] gap-1.5 lg:h-[640px] lg:gap-3">
+  <div data-strip class="flex h-[360px] touch-pan-y gap-1.5 select-none md:h-[480px] lg:h-[640px] lg:gap-3">
     {
       MOMENTS.map((m, i) => (
         <button
@@ -30,17 +33,16 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
           aria-label={t("home.showPhoto", { n: i + 1, alt: m.photo.alt[lang] })}
           aria-pressed={i === 0 ? "true" : "false"}
           class:list={[
-            "relative h-full min-w-0 cursor-pointer overflow-hidden border-0 bg-soft p-0 transition-[flex-grow] duration-[900ms] ease-reveal",
+            "relative h-full min-w-0 cursor-pointer overflow-hidden border-0 bg-soft p-0 transition-[flex] duration-[700ms] ease-reveal lg:duration-[900ms]",
             i >= 6 && "max-lg:hidden",
           ]}
-          style={`flex: ${i === 0 ? "var(--open, 8)" : 1} 1 0px`}
         >
           <Photo
             photo={m.photo}
             lang={lang}
-            sizes="(min-width: 1024px) 760px, 240px"
-            widths={[240, 480, 760, 1140, 1520]}
-            class="absolute top-0 left-1/2 h-full w-[240px] max-w-none -translate-x-1/2 lg:w-[760px]"
+            sizes="(min-width: 1024px) 760px, (min-width: 768px) calc(100vw - 164px), calc(100vw - 132px)"
+            widths={[300, 480, 640, 760, 960, 1140, 1520]}
+            class="pointer-events-none absolute top-0 left-1/2 h-full w-[calc(100vw-132px)] max-w-none -translate-x-1/2 md:w-[calc(100vw-164px)] lg:w-[760px]"
           />
         </button>
       ))
@@ -57,12 +59,21 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
 </section>
 
 <style>
-  [data-moments] {
-    --open: 8;
+  /* Phones/tablets: closed frames are 14px slivers, the open one takes the rest. With 6 frames and 6px
+     gaps the open one is (strip − 100px) wide — the photo inside is sized to exactly that (class above:
+     100vw − 2×page-x − 100px), so it never shows a gap. Desktop: 1 : 18 like the design. */
+  [data-frame] {
+    flex: 0 0 14px;
+  }
+  [data-frame][aria-pressed="true"] {
+    flex: 1 1 0px;
   }
   @media (min-width: 1024px) {
-    [data-moments] {
-      --open: 18;
+    [data-frame] {
+      flex: 1 1 0px;
+    }
+    [data-frame][aria-pressed="true"] {
+      flex: 18 1 0px;
     }
   }
 </style>
@@ -77,7 +88,9 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
     const bar = root.querySelector<HTMLElement>("[data-bar]")!;
     const caption = root.querySelector<HTMLElement>("[data-caption-out]")!;
     const toggle = root.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const strip = root.querySelector<HTMLElement>("[data-strip]")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const visible = () => all.filter((f) => f.offsetParent !== null);
 
     let i = 0;
@@ -89,10 +102,7 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
       const frames = visible();
       const n = frames.length;
       i = ((i % n) + n) % n;
-      frames.forEach((f, k) => {
-        f.style.flexGrow = k === i ? "var(--open)" : "1";
-        f.setAttribute("aria-pressed", String(k === i));
-      });
+      all.forEach((f) => f.setAttribute("aria-pressed", String(f === frames[i])));
       bar.style.width = `${(((i + 1) / n) * 100).toFixed(1)}%`;
       caption.textContent = `${frames[i].dataset.caption ?? ""}${counter ? "" : ` · ${pad(i + 1)} / ${pad(n)}`}`;
       if (counter) counter.textContent = `${pad(i + 1)} / ${pad(n)}`;
@@ -103,21 +113,57 @@ const ctrl = "eyebrow min-h-11 min-w-11 cursor-pointer border-0 bg-transparent p
       render();
     };
 
+    const step = (d: number) => {
+      lastManual = Date.now();
+      go(i + d);
+    };
+
+    // A swipe also ends in a click on the frame under the finger/mouse: ignore that click.
+    let swipedAt = 0;
     all.forEach((f) =>
       f.addEventListener("click", () => {
+        if (Date.now() - swipedAt < 400) return;
+        const k = visible().indexOf(f);
+        if (k < 0) return;
         lastManual = Date.now();
-        go(visible().indexOf(f));
+        go(k);
       }),
     );
-    root.querySelector("[data-prev]")!.addEventListener("click", () => ((lastManual = Date.now()), go(i - 1)));
-    root.querySelector("[data-next]")!.addEventListener("click", () => ((lastManual = Date.now()), go(i + 1)));
+    root.querySelector("[data-prev]")!.addEventListener("click", () => step(-1));
+    root.querySelector("[data-next]")!.addEventListener("click", () => step(1));
+    strip.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      step(e.key === "ArrowLeft" ? -1 : 1);
+      visible()[i]?.focus();
+    });
+
+    // Swipe left/right (touch, pen or mouse drag). `touch-pan-y` on the strip leaves vertical page
+    // scrolling to the browser — that gesture fires pointercancel and is ignored here.
+    let start: { x: number; y: number; id: number } | null = null;
+    strip.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    strip.addEventListener("pointerup", (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      swipedAt = Date.now();
+      step(dx < 0 ? 1 : -1);
+    });
+    strip.addEventListener("pointercancel", () => (start = null));
     toggle.addEventListener("click", () => {
       playing = !playing;
       render();
     });
 
-    // Scroll through the section → flip through the frames.
+    // Desktop: scrolling through the section flips through the frames. Not on touch screens, where
+    // the scroll would fight the swipe.
     const onScroll = () => {
+      if (!desktop.matches) return;
       const r = root.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       if (r.bottom < 0 || r.top > vh) return;

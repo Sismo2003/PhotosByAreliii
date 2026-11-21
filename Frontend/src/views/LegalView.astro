@@ -1,11 +1,12 @@
 ---
-// /privacy and /terms — short, plain-language texts (i18n "privacy" / "terms").
+// /privacy, /terms and /photo-release — short, plain-language texts (i18n "privacy" / "terms" / "release").
+// The photo release shows its own version date (PHOTO_RELEASE.version): /book stores it with each signature.
 import Layout from "../layouts/Layout.astro";
-import { LEGAL_UPDATED, SHARED_VARS } from "../data/site";
+import { LEGAL_UPDATED, PHOTO_RELEASE, SHARED_VARS } from "../data/site";
 import { useT, type Lang } from "../i18n";
 import { formatLongDate } from "../utils/date";
 
-const { lang, doc } = Astro.props as { lang: Lang; doc: "privacy" | "terms" };
+const { lang, doc } = Astro.props as { lang: Lang; doc: "privacy" | "terms" | "release" };
 const { t, tl } = useT(lang, SHARED_VARS);
 const sections = tl<{ title: string; items: string[] }[]>(`${doc}.sections`);
 ---
@@ -13,7 +14,7 @@ const sections = tl<{ title: string; items: string[] }[]>(`${doc}.sections`);
 <Layout lang={lang} title={t(`meta.${doc}Title`)} description={t(`meta.${doc}Description`)}>
   <article class="page-x container-site prose-legal max-w-[860px] pt-8 pb-[72px] text-[18px] leading-relaxed lg:pt-10 lg:pb-[120px]">
     <h1 class="mt-0 mb-3 text-[40px] leading-[1.05] font-normal tracking-[-0.02em] lg:text-[56px]">{t(`${doc}.h1`)}</h1>
-    <p class="eyebrow mt-0 mb-8 text-muted">{t(`${doc}.updated`, { date: formatLongDate(LEGAL_UPDATED, lang) })}</p>
+    <p class="eyebrow mt-0 mb-8 text-muted">{t(`${doc}.updated`, { date: formatLongDate(doc === "release" ? PHOTO_RELEASE.version : LEGAL_UPDATED, lang) })}</p>
     <p class="m-0 text-[19px] leading-[29px]">{t(`${doc}.intro`)}</p>
     {
       sections.map((s) => (

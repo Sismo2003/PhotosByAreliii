@@ -297,6 +297,26 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+// One row per accepted "Forgot password" request (docs/recuperar-password-plan.md §2), also for an
+// email/phone we don't have — so both get the same 5-minute wait and the same 5-in-24-hours cap.
+// `keyHash` = sha256 of the normalized identifier (lowercase email or E.164); never the value itself.
+model PasswordResetRequest {
+  id        Int         @id @default(autoincrement())
+  keyHash   String      @db.Char(64)
+  userId    Int?
+  outboxId  Int? // the email that was queued (null when nothing was sent)
+  source    ResetSource @default(SELF)
+  createdAt DateTime    @default(now())
+
+  @@index([keyHash, createdAt])
+  @@map("password_reset_requests")
+}
+
+enum ResetSource {
+  SELF // "Forgot password" on the sign-in page
+  ADMIN // "Send reset link" on the client page
+}
+
 // ─── Bookings & money ──────────────────────────────────────────────────
 
 model Booking {
@@ -334,16 +354,21 @@ model Booking {
   clientMatchedBy  ClientMatch @default(NEW)
   matchReviewedAt  DateTime? // Areli accepted the match (PHONE / CONFLICT)
 
-  partySize        PartySize?
-  schoolAndColors  String?
-  clientNotes      String?          @db.Text // "Anything I should know?"
-  privateNotes     String?          @db.Text // Areli only
-  inspo            String?          @db.Text
-  photosNeededBy   DateTime?        @db.Date
-  sharePermission  SharePermission?
-  doNotPostNotes   String?          @db.Text // e.g. kids' faces
-  minorConsentAt   DateTime? // parent/guardian consent for under-18 sessions
-  policyAcceptedAt DateTime?
+  partySize           PartySize?
+  schoolAndColors     String?
+  clientNotes         String?          @db.Text // "Anything I should know?"
+  privateNotes        String?          @db.Text // Areli only
+  inspo               String?          @db.Text
+  photosNeededBy      DateTime?        @db.Date
+  sharePermission     SharePermission?
+  doNotPostNotes      String?          @db.Text // e.g. kids' faces
+  minorConsentAt      DateTime? // parent/guardian consent for under-18 sessions
+  policyAcceptedAt    DateTime?
+  // Photo release (/photo-release): proof of the client's opt-in to public sharing — when they ticked
+  // the box on /book and which version of the policy they saw. Null = not signed (admin bookings,
+  // older bookings, or the box left unchecked → sharePermission NO).
+  photoReleaseAt      DateTime?
+  photoReleaseVersion String?          @db.VarChar(20)
 
   confirmedAt     DateTime?
   depositDueAt    DateTime?

@@ -16,9 +16,11 @@ interface Props {
   priority?: boolean;
   /** Decorative copy (e.g. a thumbnail next to the same text): empty alt. */
   decorative?: boolean;
+  /** Override the loading mode, e.g. a high-priority photo that is display:none on phones ("lazy" skips it there). */
+  loading?: "eager" | "lazy";
 }
 
-const { photo, lang, sizes, widths = [400, 640, 900, 1200, 1600], class: className, priority = false, decorative = false } = Astro.props;
+const { photo, lang, sizes, widths = [400, 640, 900, 1200, 1600], class: className, priority = false, decorative = false, loading } = Astro.props;
 const usable = widths.filter((w) => w <= photo.src.width);
 ---
 
@@ -29,9 +31,9 @@ const usable = widths.filter((w) => w <= photo.src.width);
   widths={usable.length ? usable : [photo.src.width]}
   sizes={sizes}
   quality={78}
-  loading={priority ? "eager" : "lazy"}
+  loading={loading ?? (priority ? "eager" : "lazy")}
   fetchpriority={priority ? "high" : "auto"}
-  decoding={priority ? "sync" : "async"}
+  decoding={priority && loading !== "lazy" ? "sync" : "async"}
   class:list={["block bg-soft object-cover", photo.gray && "grayscale", className]}
   style={photo.focus ? `object-position: ${photo.focus}` : undefined}
 />

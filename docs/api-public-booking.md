@@ -60,7 +60,11 @@ Crea la solicitud: `Booking` con `source = WEBSITE`, `status = REQUEST`. Cuerpo 
 | `locationKind` | `PRESET` (Lost Dutchman), `STUDIO`, `CAMPUS` u `OTHER` |
 | `locationName` | obligatorio para `CAMPUS` y `OTHER`; para `PRESET`/`STUDIO` el nombre lo pone el servidor (`PUBLIC_LOCATIONS`) |
 | `firstName`, `lastName`, `email`, `phone` | obligatorios; teléfono válido con libphonenumber-js (US por defecto) |
-| `partySize`, `heardFrom`, `schoolAndColors`, `photosNeededBy`, `inspo`, `sharePermission`, `doNotPostNotes`, `clientNotes`, `minorConsent` | opcionales; `schoolAndColors` solo se guarda en Graduation |
+| `partySize`, `heardFrom`, `schoolAndColors`, `photosNeededBy`, `inspo`, `clientNotes`, `minorConsent` | opcionales; `schoolAndColors` solo se guarda en Graduation |
+| `photoRelease` | booleano, opcional (default `false`): la casilla de la política de uso de fotos (`/photo-release`). `true` → se guarda `photoReleaseAt` + `photoReleaseVersion` y `sharePermission = YES` (o `PARTIAL` si hay `doNotPostNotes`); `false` → `sharePermission = NO` y no se guardan notas |
+| `photoReleaseVersion` | obligatorio si `photoRelease` es `true`; tiene que estar en `PHOTO_RELEASE_VERSIONS` (`validators/public-booking.schemas.js`) |
+| `doNotPostNotes` | opcional; solo se guarda con `photoRelease: true` |
+| `sharePermission` | **ignorado** (lo mandaban las páginas de antes del 2026-11-19); el servidor lo deriva de `photoRelease` |
 | `policyAccepted` | tiene que ser `true` |
 
 Qué hace, en **una transacción**:

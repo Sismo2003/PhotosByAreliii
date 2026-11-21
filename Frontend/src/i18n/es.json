@@ -13,6 +13,8 @@
     "privacyDescription": "Cómo {brand} recopila, usa y protege tu información en este sitio, en las reservas y en las galerías privadas.",
     "termsTitle": "Términos de uso",
     "termsDescription": "Términos para usar el sitio de {brand}, las galerías de clientes y las fotografías.",
+    "releaseTitle": "Política de uso de fotos",
+    "releaseDescription": "Cuándo {brand} puede compartir fotos de tu sesión en su sitio web y redes sociales, lo que nunca hace y cómo retirar tu permiso.",
     "notFoundTitle": "Página no encontrada",
     "notFoundDescription": "Esta página no existe."
   },
@@ -63,7 +65,7 @@
   ],
   "home": {
     "eyebrow": "Fotógrafa de retratos · {region}",
-    "lead": "Graduaciones, cumpleaños, maternidad, familia, retratos individuales y branding. Fotos que se sienten como <em>tú</em>, tomadas con <em>cariño</em> y entregadas en tu propia <em>galería privada</em>.",
+    "lead": "Graduaciones, cumpleaños, maternidad, familia, retratos individuales y branding. Fotos que se sienten como <em>tú</em>, tomadas con <em>cariño</em>.",
     "momentsTitle": "Momentos",
     "momentsLead": "Algunas de mis fotos favoritas: <em>desliza</em> para verlas.",
     "play": "Reproducir",
@@ -75,7 +77,9 @@
     "portfolioLead": "Sesiones recientes, <em>casi siempre en la hora dorada</em>.",
     "filterAll": "Todo",
     "filters": "Filtrar el portafolio",
-    "servicesTitle": "Servicios"
+    "servicesTitle": "Servicios",
+    "heroNote": "Sesiones <em>desde</em> {from} · un depósito del {deposit}% aparta tu fecha.",
+    "momentsLeadTouch": "Algunas de mis fotos favoritas: <em>desliza</em> a los lados para verlas."
   },
   "categories": {
     "graduation": "Graduación",
@@ -422,7 +426,7 @@
         "items": [
           "Las galerías son privadas: solo tú (con tu acceso o la contraseña de la galería) y {owner} pueden verlas.",
           "Las fotos se borran cuando vence tu galería; te avisamos por correo antes para que puedas descargarlas.",
-          "Solo publicamos tus fotos si diste permiso al reservar."
+          "Solo publicamos tus fotos si aceptaste la política de uso de fotos al reservar, y puedes retirar ese permiso cuando quieras."
         ]
       },
       {
@@ -483,6 +487,86 @@
         "title": "Contacto",
         "items": [
           "{email}"
+        ]
+      }
+    ]
+  },
+  "release": {
+    "h1": "Política de uso de fotos",
+    "updated": "Versión del {date}",
+    "intro": "Esta política explica cuándo y cómo {legal} (“nosotros”) puede mostrar en público fotos de tu sesión. Compartirlas es opcional: solo pasa si marcas la casilla de autorización al reservar, y puedes cambiar de opinión cuando quieras.",
+    "sections": [
+      {
+        "title": "Es tu decisión",
+        "items": [
+          "Aceptar no es una condición para reservar. El precio, la sesión y tu galería privada son exactamente iguales aceptes o no.",
+          "Si dejas la casilla sin marcar, tus fotos se quedan privadas: solo tú y {owner} pueden verlas en tu galería.",
+          "Marcar la casilla al reservar es tu firma electrónica de esta autorización. Guardamos un registro de la fecha, tu reserva y la versión de esta política que aceptaste."
+        ]
+      },
+      {
+        "title": "Qué autorizas al aceptar",
+        "items": [
+          "Le das a {legal} un permiso no exclusivo y sin pago de regalías para usar fotos de tu sesión, y tu imagen tal como aparece en ellas, para mostrar y promover su fotografía: en el sitio web de {brand}, en sus propias redes sociales, en su portafolio en línea e impreso, y en sus propios anuncios.",
+          "Las fotos pueden recortarse o cambiar de tamaño según dónde aparezcan, pero nunca se editan para cambiar cómo te ves ni para mostrarte de forma falsa o vergonzosa.",
+          "Este uso no se paga, y no necesitas aprobar cada publicación antes."
+        ]
+      },
+      {
+        "title": "Lo que nunca hacemos",
+        "items": [
+          "Vender o licenciar tus fotos a nadie más, subirlas a bancos de imágenes o dejar que otro negocio las use para anunciar sus productos.",
+          "Usar tus fotos para entrenar modelos de inteligencia artificial, ni permitir que otros lo hagan.",
+          "Publicar tu nombre completo, dirección, teléfono, correo o los datos de tu reserva. Solo te etiquetamos o te nombramos si nos dices que está bien.",
+          "Publicar algo que nos pediste no publicar (por ejemplo, las caras de los niños)."
+        ]
+      },
+      {
+        "title": "Menores de edad",
+        "items": [
+          "Para cualquier persona menor de {age} años, solo su madre, padre o tutor legal puede aceptar. Al marcar la casilla en la sesión de un menor, confirmas que eres esa persona.",
+          "Nunca damos el nombre de un menor ni decimos dónde vive o estudia."
+        ]
+      },
+      {
+        "title": "Otras personas en tus fotos",
+        "items": [
+          "Si otros adultos participan en tu sesión, al aceptar confirmas que ellos también están de acuerdo en aparecer.",
+          "Cualquier persona que aparezca en una foto publicada puede pedirnos que la quitemos, aunque no haya hecho la reserva."
+        ]
+      },
+      {
+        "title": "Si cambias de opinión",
+        "items": [
+          "Puedes retirar o limitar tu permiso cuando quieras escribiendo a {email}. No cuesta nada y no afecta tu reserva ni tu galería.",
+          "Quitamos las fotos de nuestro sitio web y de nuestras propias publicaciones en redes sociales en un máximo de {removalDays} días desde tu solicitud.",
+          "Retirar el permiso no deshace lo que ya pasó: el material impreso que ya se entregó y las copias que otras personas guardaron, compartieron o volvieron a publicar quedan fuera de nuestro control."
+        ]
+      },
+      {
+        "title": "Redes sociales",
+        "items": [
+          "Las fotos publicadas en plataformas como Instagram o Facebook también quedan sujetas a los términos de esas plataformas, que les dan una licencia para alojar y mostrar lo que se publica. Cuando borramos una publicación, lo rápido que desaparecen las copias depende de la plataforma."
+        ]
+      },
+      {
+        "title": "Derechos de autor",
+        "items": [
+          "Las fotos son © {legal}. Esta autorización solo trata de mostrar tu imagen; no cambia la licencia que tienes para usar tus propias fotos (ver los Términos de uso)."
+        ]
+      },
+      {
+        "title": "Duración y cambios",
+        "items": [
+          "Tu permiso dura hasta que lo retires.",
+          "Si cambiamos esta política, la nueva versión solo aplica a quien la acepte. No usaremos tus fotos de una forma nueva sin volver a preguntarte."
+        ]
+      },
+      {
+        "title": "Ley aplicable y contacto",
+        "items": [
+          "Esta política se rige por las leyes del estado de Arizona y por la ley federal de Estados Unidos que aplique.",
+          "Dudas o solicitudes para quitar fotos: {email}."
         ]
       }
     ]
@@ -577,13 +661,10 @@
       "when": "¿Para cuándo necesitas tus fotos?",
       "inspo": "Inspiración · enlaces o ideas",
       "inspoHint": "Pinterest, Instagram o unas palabras",
-      "share": "¿Puedo compartir tus fotos?",
-      "shareOptions": {
-        "YES": "Sí, puedes publicarlas",
-        "PARTIAL": "Sí, pero no todas",
-        "NO": "No, que sean privadas"
-      },
-      "noShare": "¿Algo que no quieras que publique?",
+      "release": "Sí, las fotos de mi sesión pueden compartirse en el sitio web y las redes sociales de {brand}, según la {policy}.",
+      "releaseLink": "política de uso de fotos",
+      "releaseHint": "Opcional. Si no la marcas, tus fotos se quedan privadas; tu reserva es igual en ambos casos.",
+      "noShare": "¿Algo que no quieras que se publique?",
       "noShareHint": "p. ej. las caras de los niños",
       "notes": "¿Algo que deba saber?",
       "notesHint": "Ideas, poses que te encantan, accesorios que vas a llevar…",
@@ -596,6 +677,10 @@
       "lead": "Revisa todo y envía tu solicitud. Hoy no se cobra nada.",
       "edit": "Editar",
       "client": "Cliente",
+      "photos": "Tus fotos",
+      "photosShared": "Se pueden compartir (autorización firmada)",
+      "photosSharedExcept": "Se pueden compartir, excepto: {notes}",
+      "photosPrivate": "Privadas, no se comparten",
       "how": "Qué sigue",
       "howItems": [
         {
@@ -695,6 +780,7 @@
     "services": "Servicios",
     "privacy": "Privacidad",
     "terms": "Términos",
+    "release": "Uso de fotos",
     "policies": "Políticas",
     "rights": "Todos los derechos reservados."
   },

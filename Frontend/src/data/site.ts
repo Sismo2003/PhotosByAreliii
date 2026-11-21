@@ -2,7 +2,7 @@
 // shared/services.js. Namespace import on purpose: an older site.js without AREA/ownerFullName (e.g.
 // the SITE_JS_B64 secret in CI) still builds, with the defaults below.
 import * as SITE from "@shared/site";
-import { EXTRAS, POLICY, SERVICES, serviceBySlug } from "@shared/services";
+import { EXTRAS, PHOTO_RELEASE, POLICY, SERVICES, serviceBySlug } from "@shared/services";
 import { money } from "../utils/money";
 import type { Vars } from "../i18n";
 
@@ -13,7 +13,7 @@ export const CONTACT = S.CONTACT as { phoneE164: string; emails: { primary?: str
 export const SOCIAL = S.SOCIAL as { instagramHandle?: string; instagram?: string };
 export const AREA = { region: "Arizona", regionCode: "AZ", country: "US", areaServed: [] as string[], ...(S.AREA ?? {}) };
 
-export { SERVICES, EXTRAS, POLICY, serviceBySlug };
+export { SERVICES, EXTRAS, POLICY, PHOTO_RELEASE, serviceBySlug };
 
 const extra = (key: string) => EXTRAS.find((e: any) => e.key === key)?.price ?? 0;
 const pkg = (slug: string, key: string) =>
@@ -33,6 +33,7 @@ export const SHARED_VARS: Vars = {
   deposit: POLICY.depositPercent,
   hours: POLICY.cancelNoticeHours,
   minutes: POLICY.lateGraceMinutes,
+  removalDays: PHOTO_RELEASE.removalDays,
   age: POLICY.minorAge,
   from: money(Math.min(...SERVICES.map((s: any) => s.from))),
   graduation: money(from("graduation")),

@@ -1,5 +1,6 @@
 import ClientModel from '../models/client.model.js';
 import { parseId, sendError } from '../utils/http.js';
+import { resetStatus, sendResetFromAdmin } from '../services/password-reset.js';
 
 const send = (res, status, data, message) => res.status(status).json({ message, data, error: false });
 
@@ -44,3 +45,9 @@ export const deleteClient = handler((req) => ClientModel.remove(parseId(req.para
 
 // POST /api/admin/clients/:id/restore
 export const restoreClient = handler((req) => ClientModel.restore(parseId(req.params.id), req.user.id), 200, 'Client restored', 'Failed to restore the client');
+
+// GET /api/admin/clients/:id/password-reset — has a login? last link and its email; when the next is allowed.
+export const getPasswordReset = handler((req) => resetStatus(parseId(req.params.id)), 200, 'Reset status loaded', 'Failed to load the reset status');
+
+// POST /api/admin/clients/:id/password-reset — "Send reset link". Same 5-minute wait as the client.
+export const sendPasswordReset = handler((req) => sendResetFromAdmin(parseId(req.params.id)), 200, 'Reset link sent', 'Failed to send the reset link');

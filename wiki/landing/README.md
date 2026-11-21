@@ -21,6 +21,8 @@ Login: enlaza al login único de [[portal-cliente]]. Handoff detallado: `Fronten
 
 - [[2026-10-26-landing-completa]] — landing EN/ES, SEO/GEO, fotos web en el repo, CSP, póliza
 - [[2026-11-10-book-flujo-real]] — `/book` de 5 pasos, API pública, cliente que vuelve, correos, sin React
+- [[2026-11-19-inicio-mobile]] — inicio en mobile: portada sin foto, Moments con swipe, barra fija para reservar
+- [[2026-11-19-politica-uso-fotos]] — política de uso de fotos (`/photo-release`), casilla opt-in en `/book`, firma guardada en la reserva
 
 ## Decisiones clave
 
