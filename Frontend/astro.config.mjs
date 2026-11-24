@@ -30,7 +30,8 @@ export default defineConfig({
     // Processed <script>s always become /_astro/*.js files, never inline (CSP: script-src 'self').
     build: { assetsInlineLimit: 0 },
     server: {
-      fs: { allow: [".", "../shared"] },
+      // node_modules is hoisted to the repo root (workspaces), so the fonts from @fontsource live there.
+      fs: { allow: [".", "../shared", "../node_modules"] },
       // `npm run dev`: the header asks the API who is signed in (same origin in production).
       proxy: { "/api": process.env.API_ORIGIN || "http://localhost:4000" },
     },
