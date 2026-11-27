@@ -2,13 +2,12 @@
 import { useNProgress } from "@tanem/react-nprogress";
 import PropTypes from "prop-types";
 
-// Local Imports
-import { useThemeContext } from "app/contexts/theme/context";
-
 // ----------------------------------------------------------------------
 
+// The primary colour is a CSS variable (light/dark handled in styles/index.css), not a theme-context value.
+const COLOR = "var(--color-primary-600)";
+
 function NProgress({ isAnimating }) {
-  const { primaryColorScheme: primary, isDark } = useThemeContext();
   const { animationDuration, isFinished, progress } = useNProgress({
     isAnimating,
   });
@@ -24,7 +23,7 @@ function NProgress({ isAnimating }) {
         <div
           className="relative h-full"
           style={{
-            backgroundColor: isDark ? primary[500] : primary[600],
+            backgroundColor: COLOR,
             width: `${progress * 100}%`,
             transition: `width ${animationDuration}ms ease-out`,
           }}
@@ -32,9 +31,7 @@ function NProgress({ isAnimating }) {
           <div
             className="absolute right-0 h-full opacity-100"
             style={{
-              boxShadow: `0 0 10px ${
-                isDark ? primary[500] : primary[600]
-              }, 0 0 5px ${isDark ? primary[500] : primary[600]}`,
+              boxShadow: `0 0 10px ${COLOR}, 0 0 5px ${COLOR}`,
               transform: "rotate(3deg) translate(0px, -4px)",
               width: 100,
             }}

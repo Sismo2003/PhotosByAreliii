@@ -7,17 +7,24 @@
 //   4. SMTP. OK → SENT. Temporary error → retry in 1 min, 5 min, 30 min, 2 h, 6 h, 24 h.
 //      Permanent error (5xx) or 6 tries → FAILED, and support hears about it (at most once an hour).
 // Single backend instance: claim() (PENDING → SENDING) is enough to never send a row twice in parallel.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DateTime } from 'luxon';
 import { CATALOG_BY_KEY, isLocked } from '../../emails/catalog.js';
 import { fill, render } from '../../emails/render.js';
 import EmailModel from '../../models/email.model.js';
 import { toICS } from '../ics.js';
 import { BRAND } from '../../../shared/site.js';
+import { LOGO } from '../../../shared/brand.js';
+import { appUrls } from '../../emails/format.js';
 import { buildContext } from './context.js';
 import { queueEmail } from './outbox.js';
 import { getSettings, settingsError, templateEnabled } from './settings.js';
 import { templateForSend } from './templates.js';
 import { getTransport, recipientAllowed } from './transport.js';
+
+const SHARED_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'shared');
+const LOGO_CID = 'pba-logo';
 
 const TICK_MS = 5_000;
 const BATCH = 10;
@@ -95,8 +102,11 @@ export async function buildMessage(row) {
     to: row.toName ? { name: row.toName, address: row.toEmail } : row.toEmail,
     replyTo: settings?.email.replyTo || fromAddress,
     subject: row.isTest ? `[TEST] ${email.subject}` : email.subject,
-    html: email.html,
+    // The logo travels inside the email (CID), so it shows even when the public URL isn't reachable
+    // (local dev, server down) and without "display images" tricks of the mail app.
+    html: email.html.replaceAll(`${appUrls().assets}/logo.png`, `cid:${LOGO_CID}`),
     text: email.text,
+    attachments: [{ filename: 'logo.png', path: path.join(SHARED_DIR, LOGO.onLight), cid: LOGO_CID, contentDisposition: 'inline' }],
     messageId: `<outbox-${row.id}@${fromDomain(fromAddress)}>`,
     headers: { 'X-PBA-Outbox': String(row.id), 'X-PBA-Email': row.key },
   };
@@ -105,7 +115,7 @@ export async function buildMessage(row) {
     const b = await EmailModel.bookingForEmail(row.bookingId);
     if (b) {
       const start = DateTime.fromJSDate(b.startsAt, { zone: 'utc' });
-      message.attachments = [{
+      message.attachments.push({
         filename: `${b.code}.ics`,
         contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
         content: toICS({
@@ -114,7 +124,7 @@ export async function buildMessage(row) {
           location: [b.locationName, b.locationAddress].filter(Boolean).join(', '),
           description: `Booking ${b.code}`,
         }),
-      }];
+      });
     }
   }
   return { message, subject: email.subject, versionId };

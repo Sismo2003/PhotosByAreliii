@@ -639,6 +639,18 @@ model BlockedDate {
   @@map("blocked_dates")
 }
 
+// One weekly time closed on one day only (Admin · Availability): "Dec 6, 8:00 is off" while the
+// rest of that Saturday stays open. A whole closed day is a BlockedDate instead.
+model BlockedTime {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date
+  startTime String // "08:00", matches an AvailabilitySlot.startTime
+  createdAt DateTime @default(now())
+
+  @@unique([date, startTime])
+  @@map("blocked_times")
+}
+
 // Every email goes through this table (docs/correos.md §5). Inserted in the same
 // transaction as the business change; a worker sends it over SMTP (Hostinger).
 model EmailOutbox {

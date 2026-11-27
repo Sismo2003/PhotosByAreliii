@@ -369,6 +369,17 @@ class ClientModel {
     });
     return ClientModel.get(id);
   }
+
+  /** Admin · Mail: which senders are clients. Map of lowercase email → { id, displayName }. */
+  static async byEmails(emails) {
+    const unique = [...new Set(emails.map((e) => e.toLowerCase()))];
+    if (unique.length === 0) return new Map();
+    const rows = await prisma.client.findMany({
+      where: { email: { in: unique }, deletedAt: null },
+      select: { id: true, displayName: true, email: true },
+    });
+    return new Map(rows.map((r) => [r.email.toLowerCase(), { id: r.id, displayName: r.displayName }]));
+  }
 }
 
 export default ClientModel;

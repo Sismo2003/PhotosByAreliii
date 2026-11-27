@@ -12,6 +12,7 @@ import { HttpError } from '../utils/http.js';
 import { withSettingsFallback } from '../services/booking-derive.js';
 import { priceBooking } from '../services/booking-pricing.js';
 import { BLOCKING_STATUSES, LOOKBACK_HOURS, bookingWindow, monthAvailability, slotProblem } from '../services/availability.js';
+import { closuresBetween } from './availability.model.js';
 import { queueEmail } from '../services/email/outbox.js';
 import { parseInstant } from '../validators/booking.schemas.js';
 
@@ -27,22 +28,17 @@ async function settingsOf(db) {
   return withSettingsFallback(await db.studioSettings.findUnique({ where: { id: 1 } }));
 }
 
-// Slots, blocked days and blocking bookings around [from, to] (studio DateTimes).
+// Slots, closed days / times and blocking bookings around [from, to] (studio DateTimes).
 async function calendarRows(db, from, to) {
-  const [slots, blockedRows, bookings] = await Promise.all([
+  const [slots, { blocked, blockedTimes }, bookings] = await Promise.all([
     db.availabilitySlot.findMany({ where: { active: true }, select: { weekday: true, startTime: true, label: true } }),
-    db.blockedDate.findMany({
-      // @db.Date columns come back as UTC midnight of that calendar day.
-      where: { date: { gte: DateTime.fromISO(from.toISODate(), { zone: 'utc' }).toJSDate(), lte: DateTime.fromISO(to.toISODate(), { zone: 'utc' }).toJSDate() } },
-      select: { date: true },
-    }),
+    closuresBetween(db, from.toISODate(), to.toISODate()),
     db.booking.findMany({
       where: { status: { in: BLOCKING_STATUSES }, startsAt: { gte: toUtc(from.minus({ hours: LOOKBACK_HOURS })), lte: toUtc(to) } },
       select: { startsAt: true, durationMinutes: true },
     }),
   ]);
-  const blocked = new Set(blockedRows.map((r) => DateTime.fromJSDate(r.date, { zone: 'utc' }).toISODate()));
-  return { slots, blocked, bookings };
+  return { slots, blocked, blockedTimes, bookings };
 }
 
 // Returning client (§4.4). Never updates the row it finds.
@@ -127,8 +123,8 @@ class PublicBookingModel {
     // Outside the window there is nothing to look up.
     if (end < earliest || start > latest) return { month, ...range, days: [] };
 
-    const { slots, blocked, bookings } = await calendarRows(prisma, start, end.plus({ minutes }));
-    return { month, ...range, days: monthAvailability({ month: start, slots, blocked, bookings, minutes, earliest, latest }) };
+    const { slots, blocked, blockedTimes, bookings } = await calendarRows(prisma, start, end.plus({ minutes }));
+    return { month, ...range, days: monthAvailability({ month: start, slots, blocked, blockedTimes, bookings, minutes, earliest, latest }) };
   }
 
   /** Creates the REQUEST. Returns what the confirmation screen shows. */
@@ -169,8 +165,8 @@ class PublicBookingModel {
       const price = await priceBooking(tx, { serviceId: input.serviceId, packageId: input.packageId, extras: input.extras }, settings, { bookableOnly: true });
 
       const { earliest, latest } = bookingWindow(settings);
-      const { slots, blocked, bookings } = await calendarRows(tx, start.startOf('day'), start.plus({ minutes: price.durationMinutes }));
-      const problem = slotProblem({ start, slots, blocked, bookings, minutes: price.durationMinutes, earliest, latest });
+      const { slots, blocked, blockedTimes, bookings } = await calendarRows(tx, start.startOf('day'), start.plus({ minutes: price.durationMinutes }));
+      const problem = slotProblem({ start, slots, blocked, blockedTimes, bookings, minutes: price.durationMinutes, earliest, latest });
       if (problem === 'TAKEN') throw new HttpError(409, 'That time was just taken. Please pick another one.', { code: 'SLOT_TAKEN' });
       if (problem) throw new HttpError(400, 'That time is not available. Please pick another one.', { code: 'SLOT_NOT_OFFERED' });
 

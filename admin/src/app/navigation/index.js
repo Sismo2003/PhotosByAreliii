@@ -1,5 +1,6 @@
 // Admin navigation — same order and labels as the sidebar in the Claude Design canvas
-// (AdminBookings.dc.html), plus Mail (docs/correos.md §9).
+// (AdminBookings.dc.html). Mail is the live Hostinger mailbox (docs/mail.md); its settings live
+// under Settings (Email, Email templates).
 //
 // Used by both layouts:
 //   - Sideblock (the design): top level only, text links.
@@ -33,6 +34,7 @@ export const navigation = [
     Icon: Cog6ToothIcon,
     childs: [
       { id: "settings-studio", type: NAV_TYPE_ITEM, path: "/settings/studio", transKey: "nav.settingsStudio" },
+      { id: "settings-hours", type: NAV_TYPE_ITEM, path: "/settings/hours", transKey: "nav.settingsHours" },
       { id: "settings-email", type: NAV_TYPE_ITEM, path: "/settings/email", transKey: "nav.settingsEmail" },
       { id: "settings-templates", type: NAV_TYPE_ITEM, path: "/settings/email-templates", transKey: "nav.settingsTemplates" },
     ],

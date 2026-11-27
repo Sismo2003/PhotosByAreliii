@@ -11,6 +11,7 @@ import { PageHeader } from "components/shared/layout/PageHeader";
 // Tabs styled like the design's tab rows (caps, 1px ink underline on the active one).
 const tabs = [
   { to: "/settings/studio", label: "Studio" },
+  { to: "/settings/hours", label: "Business hours" },
   { to: "/settings/email", label: "Email" },
   { to: "/settings/email-templates", label: "Email templates" },
 ];

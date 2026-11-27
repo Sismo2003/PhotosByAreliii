@@ -52,6 +52,8 @@ template Tailux y re-tematizada con el sistema de diseño de [[diseno-ui]].
 - [[2026-10-05-visor-de-fotos]] — visor a pantalla completa del editor de galerías (Keep/Hide, compare, descargas, rotar/recortar/redimensionar, Info)
 - [[2026-10-05-visor-zoom-y-metadatos]] — fix de "Save changes" (faltaba `replaceOriginal`), deslizar + franjas laterales, Zoom con límite de velocidad (también en Compare), metadatos de propiedad en web/miniatura
 - [[2026-10-05-foco-de-miniaturas]] — detector de caras (UltraFace + onnxruntime-node) guarda `focusX/Y` por foto; las miniaturas recortadas centran la cara; herramienta Focus manual en el visor
+- [[2026-11-24-availability]] — Settings → Business hours: horas semanales, días y horas cerrados (`BlockedTime` nueva); Bookings y New booking muestran solo los días de trabajo
+- [[2026-11-24-mail-en-vivo]] — Mail: buzón de Hostinger en vivo por IMAP, sin guardar nada, pantalla tipo Gmail, Reply/Forward, aviso de correo nuevo
 
 ## Decisiones clave
 

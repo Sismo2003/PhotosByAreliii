@@ -3,28 +3,12 @@ import { isRouteErrorResponse, useRouteError } from "react-router";
 
 // Local Imports
 import ErrorPage from "./ErrorPage";
+import { reloadOnce } from "utils/reloadOnce";
 
 // ----------------------------------------------------------------------
 
-// A page is a lazy chunk. It fails to load (not a bug in the page) when the dev server has just
-// re-optimized its dependencies, or when a new deploy replaced the hashed files an open tab still
-// points to. Reloading once fetches the right ones, so the error screen never shows.
+// A page is a lazy chunk; see utils/reloadOnce.js for why it can fail to load and why we reload.
 const CHUNK_ERROR = /dynamically imported module|Importing a module script failed|Outdated Optimize Dep|error loading dynamically/i;
-const RELOAD_KEY = "pba-chunk-reload";
-const RELOAD_WINDOW_MS = 15_000; // a second failure inside this window is a real error: show it
-
-function reloadOnce() {
-  try {
-    const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
-    if (Date.now() - last < RELOAD_WINDOW_MS) return false;
-    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-  } catch {
-    return false; // storage blocked: don't risk a reload loop
-  }
-  window.location.reload();
-  return true;
-}
-
 function RootErrorBoundary() {
   const error = useRouteError();
   const status = isRouteErrorResponse(error) ? error.status : 500;

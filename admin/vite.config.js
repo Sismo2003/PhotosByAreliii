@@ -9,6 +9,13 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "/admin/",
   plugins: [react(), jsconfigPaths(), svgr(), tailwindcss()],
+  // Pre-bundle every dependency at startup. Vite only scans what index.html reaches statically; a
+  // dependency first imported by a lazy page (react-icons/*) was found when you navigated to it,
+  // which re-optimized deps mid-session and made the page's chunk fail ("Error 500" for a second).
+  optimizeDeps: {
+    entries: ["index.html", "src/**/*.{js,jsx}"],
+    include: ["react-icons/ci", "react-icons/tb"],
+  },
   server: {
     port: 5174,
     // The logo lives in the repo-root shared/ (shared/brand.js), common to every app.

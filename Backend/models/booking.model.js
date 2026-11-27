@@ -6,6 +6,7 @@
 // Every state change writes its ActivityEvent in the same transaction, so the History in the
 // drawer can't disagree with the booking.
 import { DateTime } from 'luxon';
+import { scheduleOfMonth } from './availability.model.js';
 import prisma from '../config/db.js';
 import { STUDIO_ZONE, nowInStudio, studioDayKey, studioMonthRange, toStudio } from '../utils/date.js';
 import { toE164 } from '../utils/phone.js';
@@ -209,6 +210,12 @@ async function calendarFor(month, statuses, extraSelect = {}) {
   return { days: [...byDay].map(([date, items]) => ({ date, items })) };
 }
 
+// Working state of each day ("OPEN" / "PARTIAL" / "CLOSED" / "OFF", Admin · Availability), so the
+// Bookings calendar shows only the days Areli works.
+async function withSchedule(month, calendar) {
+  return { ...calendar, schedule: await scheduleOfMonth(prisma, month) };
+}
+
 const CHANGED_MEANWHILE = 'This booking changed in the meantime — reload and try again';
 
 /**
@@ -299,8 +306,13 @@ class BookingModel {
   }
 
   // Everything holding a date (requests are drawn dotted by the admin), with its status.
+  /** Requests waiting for Areli — the Bookings badge in the sidebar (GET /api/admin/summary). */
+  static async countRequests() {
+    return prisma.booking.count({ where: { status: 'REQUEST' } });
+  }
+
   static async listCalendar(month) {
-    return calendarFor(month, ['REQUEST', ...ACTIVE_STATUSES], { status: true });
+    return withSchedule(month, await calendarFor(month, ['REQUEST', ...ACTIVE_STATUSES], { status: true }));
   }
 
   static async deriveContext(db = prisma) {

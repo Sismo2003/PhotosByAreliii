@@ -3,12 +3,15 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import { NODE_ENV } from './config/main.js';
 import authRoutes from './routes/auth.routes.js';
+import availabilityRoutes from './routes/availability.routes.js';
 import bookingRoutes from './routes/booking.routes.js';
 import clientRoutes from './routes/client.routes.js';
 import clientPortalRoutes from './routes/client-portal.routes.js';
 import emailAssetRoutes from './routes/email-assets.routes.js';
 import emailRoutes from './routes/email.routes.js';
 import extraRoutes from './routes/extra.routes.js';
+import mailRoutes from './routes/mail.routes.js';
+import summaryRoutes from './routes/summary.routes.js';
 import { galleryRouter, storageRouter } from './routes/gallery.routes.js';
 import overviewRoutes from './routes/overview.routes.js';
 import publicRoutes from './routes/public.routes.js';
@@ -33,7 +36,10 @@ app.use('/api/admin/galleries', galleryRouter);
 app.use('/api/admin/storage', storageRouter);
 app.use('/api/admin/services', serviceRoutes);
 app.use('/api/admin/extras', extraRoutes);
+app.use('/api/admin/availability', availabilityRoutes);
 app.use('/api/admin/email', emailRoutes);
+app.use('/api/admin/mail', mailRoutes);
+app.use('/api/admin/summary', summaryRoutes);
 
 // CLIENT PORTAL (photosbyareliii.com/client/)
 app.use('/api/client', clientPortalRoutes);

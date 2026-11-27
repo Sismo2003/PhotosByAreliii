@@ -261,15 +261,6 @@ function SendingStatus({ data }) {
             {copy.title}
           </p>
           <p className="mt-2 max-w-xl text-small text-ink-muted">{copy.text(settings)}</p>
-          {status.delivery?.mode === "mailpit" && (
-            <p className="mt-2 text-small text-ink-muted">
-              Development: every email lands in{" "}
-              <a href={status.delivery.url} target="_blank" rel="noreferrer" className="text-ink underline underline-offset-4">
-                Mailpit
-              </a>
-              , never in a real inbox.
-            </p>
-          )}
         </div>
         <div className="flex flex-col items-end gap-1 pt-1.5">
           <Toggle

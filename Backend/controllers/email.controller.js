@@ -44,7 +44,9 @@ export const updateEmailSettings = handle(async (req) => {
   await saveSettings((email) => {
     const { password, ...smtp } = body.smtp;
     email.smtp = { ...email.smtp, ...smtp, ...(password ? { passwordEnc: encryptSecret(password) } : {}) };
-    email.imap.user = email.imap.user || smtp.user; // the inbox (phase 2) starts with the same mailbox
+    // Mail reads the same mailbox it sends from: with the shared password the login must match too
+    // (an old IMAP user left behind after changing the SMTP user made Hostinger reject the login).
+    if (email.imap.useSmtpPassword || !email.imap.user) email.imap.user = smtp.user;
     email.from = body.from;
     email.replyTo = body.replyTo;
     email.adminNotifyEmail = body.adminNotifyEmail;

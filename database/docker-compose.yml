@@ -41,5 +41,16 @@ services:
     image: axllent/mailpit:v1.27
     ports: ["${MAILPIT_UI_PORT:-8025}:8025", "${MAILPIT_SMTP_PORT:-1025}:1025"]
 
+  # Stand-in for the Hostinger mailbox in development (Admin · Mail reads it live over IMAP, like
+  # Hostinger in production). Any password works. IMAP: localhost:3143 · SMTP (to drop test mail
+  # in the inbox): localhost:3025. Mailbox: areli@photosbyareliii.test. Seed: Backend/scripts/dev-mailbox.js
+  greenmail:
+    image: greenmail/standalone:2.1.3
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.auth.disabled -Dgreenmail.verbose=false
+    ports: ["${GREENMAIL_IMAP_PORT:-3143}:3143", "${GREENMAIL_SMTP_PORT:-3025}:3025"]
+
 volumes:
   mysql-data:

@@ -1,12 +1,14 @@
 // Month calendar over GET /calendar?month= — requests (dashed) and active sessions (solid).
 // Desktop: chips inside each day ("5:00 PM Jasmine"), click opens the detail.
 // Tablet / phone: dots per day + the agenda of the picked day underneath (design).
-// Days are studio days (America/Phoenix), built with Luxon.
+// Days are studio days (America/Phoenix), built with Luxon. Days Areli doesn't work (no weekly
+// hours, or closed in Settings → Business hours) are greyed and struck through, like /book.
 import clsx from "clsx";
 import { Skeleton } from "components/ui";
 import { DateTime } from "luxon";
 import PropTypes from "prop-types";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
 
 import { CALENDAR_MIN_MONTH } from "slices";
 import { STUDIO_ZONE, formatDate, nowInStudio } from "utils/date";
@@ -42,6 +44,7 @@ export function CalendarView({ data, month, onMonthChange, loading, onPickBookin
     (data?.days ?? []).forEach((d) => m.set(d.date, d.items ?? []));
     return m;
   }, [data]);
+  const dayState = useMemo(() => new Map((data?.schedule ?? []).map((d) => [d.date, d.state])), [data]);
 
   const todayIso = nowInStudio().toISODate();
   const [picked, setPicked] = useState(todayIso);
@@ -82,6 +85,13 @@ export function CalendarView({ data, month, onMonthChange, loading, onPickBookin
           <span aria-hidden="true" className="inline-block h-3 w-5 border border-dashed border-line-strong" />
           Request
         </span>
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-3 w-5 bg-paper-alt" />
+          Not working
+        </span>
+        <Link to="/settings/hours" className="ml-auto underline underline-offset-4 hover:text-ink">
+          Edit business hours
+        </Link>
       </div>
 
       <div className="relative mt-3 border-b border-line">
@@ -102,6 +112,7 @@ export function CalendarView({ data, month, onMonthChange, loading, onPickBookin
                 key={cell.iso}
                 cell={cell}
                 items={cell.inMonth ? (byDate.get(cell.iso) ?? []) : []}
+                closed={cell.inMonth && ["OFF", "CLOSED"].includes(dayState.get(cell.iso))}
                 isToday={cell.iso === todayIso}
                 isPicked={cell.iso === picked}
                 onPick={() => setPicked(cell.iso)}
@@ -118,7 +129,9 @@ export function CalendarView({ data, month, onMonthChange, loading, onPickBookin
           {DateTime.fromISO(picked, { zone: STUDIO_ZONE }).toFormat("cccc, LLLL d")}
         </h3>
         {agenda.length === 0 ? (
-          <p className="py-6 text-ink-muted">No sessions this day.</p>
+          <p className="py-6 text-ink-muted">
+            {["OFF", "CLOSED"].includes(dayState.get(picked)) ? "Not a work day." : "No sessions this day."}
+          </p>
         ) : (
           <ul className="mt-2">
             {agenda.map((b) => (
@@ -155,12 +168,12 @@ export function CalendarView({ data, month, onMonthChange, loading, onPickBookin
   );
 }
 
-function DayCell({ cell, items, isToday, isPicked, onPick, onPickBooking }) {
+function DayCell({ cell, items, closed, isToday, isPicked, onPick, onPickBooking }) {
   const num = (
     <span
       className={clsx(
         "inline-flex size-7 items-center justify-center text-small",
-        isToday ? "bg-ink text-on-ink" : cell.inMonth ? "text-ink" : "text-line-strong",
+        isToday ? "bg-ink text-on-ink" : !cell.inMonth ? "text-line-strong" : closed ? "text-ink-muted line-through" : "text-ink",
       )}
     >
       {cell.dt.day}
@@ -168,7 +181,7 @@ function DayCell({ cell, items, isToday, isPicked, onPick, onPickBooking }) {
   );
 
   return (
-    <div className={clsx("border-t border-line", !cell.inMonth && "bg-paper-alt/50")}>
+    <div className={clsx("border-t border-line", !cell.inMonth && "bg-paper-alt/50", closed && "bg-paper-alt")}>
       {/* lg+: chips */}
       <div className="hidden min-h-28 p-1.5 lg:block">
         {num}
@@ -183,7 +196,9 @@ function DayCell({ cell, items, isToday, isPicked, onPick, onPickBooking }) {
                   "block w-full truncate px-1.5 py-1 text-left text-small text-ink transition-colors",
                   isRequest(b)
                     ? "border border-dashed border-line-strong hover:border-ink"
-                    : "border border-paper-alt bg-paper-alt hover:border-ink",
+                    : closed
+                      ? "border border-line bg-paper hover:border-ink"
+                      : "border border-paper-alt bg-paper-alt hover:border-ink",
                 )}
               >
                 {formatDate(b.startsAt, "h:mm a")} {firstName(b)}
@@ -201,11 +216,11 @@ function DayCell({ cell, items, isToday, isPicked, onPick, onPickBooking }) {
         type="button"
         onClick={onPick}
         disabled={!cell.inMonth}
-        aria-label={`${cell.dt.toFormat("cccc, LLLL d")}, ${items.length} ${items.length === 1 ? "booking" : "bookings"}`}
+        aria-label={`${cell.dt.toFormat("cccc, LLLL d")}${closed ? ", not working" : ""}, ${items.length} ${items.length === 1 ? "booking" : "bookings"}`}
         aria-pressed={isPicked}
         className={clsx(
           "flex min-h-14 w-full flex-col items-center gap-1 py-1.5 lg:hidden",
-          isPicked && cell.inMonth && "bg-paper-alt",
+          isPicked && cell.inMonth && (closed ? "bg-line" : "bg-paper-alt"),
         )}
       >
         {num}
@@ -250,6 +265,7 @@ CalendarView.propTypes = {
 DayCell.propTypes = {
   cell: PropTypes.object,
   items: PropTypes.array,
+  closed: PropTypes.bool,
   isToday: PropTypes.bool,
   isPicked: PropTypes.bool,
   onPick: PropTypes.func,

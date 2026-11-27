@@ -344,6 +344,8 @@ Si la fecha ya pasó, no se encola.
 
 **Fuera de alcance por ahora:** redactar y responder desde el admin. Areli responde desde su correo de Hostinger, webmail o la app del teléfono. Se puede agregar después.
 
+> **2026-11-24 — cambiado:** la bandeja ya no se sincroniza ni se guarda. Mail lee el buzón de Hostinger en vivo, sin copias en el servidor, con pantalla tipo Gmail: ver `docs/mail.md`. Lo de abajo (§7.2, §7.5) queda como historia del plan anterior.
+
 ### 7.2 Sincronización IMAP
 
 - Cada `syncEveryMinutes` (5) el worker se conecta con ImapFlow y descarga los mensajes con UID mayor al último guardado (`uidValidity` + `uid`).

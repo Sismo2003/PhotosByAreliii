@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 
 // Local Imports
 import axios, { setUnauthorizedHandler } from "utils/axios";
+import { clearMailCache } from "utils/mailCache";
 import { LOGIN_URL } from "constants/app.constant";
 import { AuthContext } from "./context";
 
@@ -61,11 +62,15 @@ export function AuthProvider({ children }) {
 
   // A 401 from any request ends the session here (see utils/axios.js).
   useEffect(() => {
-    setUnauthorizedHandler(() => dispatch({ type: "SESSION_EXPIRED" }));
+    setUnauthorizedHandler(() => {
+      clearMailCache();
+      dispatch({ type: "SESSION_EXPIRED" });
+    });
     return () => setUnauthorizedHandler(null);
   }, []);
 
   const logout = async () => {
+    clearMailCache(); // the mailbox stays on this device only while signed in
     await axios.post("/auth/logout").catch(() => {});
     dispatch({ type: "LOGOUT" });
     window.location.replace(LOGIN_URL);
