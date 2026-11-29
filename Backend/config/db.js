@@ -10,6 +10,16 @@ if (!process.env.DATABASE_URL) {
 
 // Single shared Prisma client instance. The schema lives in database/prisma/schema.prisma
 // (see the db-migrations skill); MySQL is reached through the MariaDB driver adapter.
-const prisma = new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL) });
+//
+// allowPublicKeyRetrieval: MySQL 8.4 authenticates with caching_sha2_password. Without TLS, the first
+// login after a MySQL restart needs the server's RSA public key, and the driver refuses to ask for it
+// unless allowed: every query then fails with "pool failed to retrieve a connection". The trade-off
+// (someone on the network path could hand out a false key) is accepted because in production the API
+// reaches MySQL over an internal Docker network (deploy/docker-compose.yml). Revisit this if the
+// database ever moves to another host.
+const databaseUrl = new URL(process.env.DATABASE_URL);
+databaseUrl.searchParams.set('allowPublicKeyRetrieval', 'true');
+
+const prisma = new PrismaClient({ adapter: new PrismaMariaDb(databaseUrl.toString()) });
 
 export default prisma;

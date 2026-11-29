@@ -19,6 +19,7 @@ CI/CD desde GitHub Actions, almacenamiento de fotos en disco.
 
 ## Entradas de bitácora
 
+- [[2026-11-29-mysql-caching-sha2]] — la API perdía la conexión a MySQL tras un reinicio; arreglo en `Backend/config/db.js`
 - [[2026-11-05-dominio-y-disco-35g]] — dominio oficial en Cloudflare, disco de 35 GB, causa del fallo de CI
 - [[2026-10-24-despliegue-grid]] — CI/CD por Tailscale, dominio y servidor como variables, ensayo local
 
