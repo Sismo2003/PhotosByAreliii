@@ -1,9 +1,25 @@
 // Reversible encryption for values Areli must see again (download PIN, gallery password —
 // database/handoff.md D3). AES-256-GCM; the key comes from GALLERY_ENC_KEY in .env (any long
-// random string). In development it falls back to a key derived from JWT_SECRET so the app
-// works out of the box; set GALLERY_ENC_KEY in production and never change it afterwards.
+// random string). Never change it afterwards: what was encrypted with the old key can't be read.
+//
+// Production refuses to start without it. Only development falls back to a key derived from
+// JWT_SECRET, so the app works out of the box; in production that would tie the PINs to the JWT,
+// and rotating the JWT would silently make every PIN and gallery password unreadable.
 import crypto from 'node:crypto';
-import { JWT_SECRET } from '../config/main.js';
+import { JWT_SECRET, NODE_ENV } from '../config/main.js';
+
+/**
+ * The first of `names` set in the environment. Missing in production → throws at boot (the
+ * container never becomes healthy and rollout.sh stops). Missing in development → a key derived
+ * from JWT_SECRET.
+ */
+export function encryptionKey(...names) {
+  for (const name of names) if (process.env[name]) return process.env[name];
+  if (NODE_ENV === 'production') {
+    throw new Error(`${names[0]} is not set — required in production (see Backend/.env.example).`);
+  }
+  return `dev:${JWT_SECRET}`;
+}
 
 /** An encrypt/decrypt pair keyed by `secret` (any long string; it is hashed to 32 bytes). */
 export function createCipher(secret) {
@@ -31,7 +47,7 @@ export function createCipher(secret) {
   };
 }
 
-const gallery = createCipher(process.env.GALLERY_ENC_KEY || `dev:${JWT_SECRET}`);
+const gallery = createCipher(encryptionKey('GALLERY_ENC_KEY'));
 export const encrypt = gallery.encrypt;
 export const decrypt = gallery.decrypt;
 

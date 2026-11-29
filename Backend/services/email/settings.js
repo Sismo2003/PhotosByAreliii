@@ -14,17 +14,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as yup from 'yup';
 import { BRAND } from '../../../shared/site.js';
-import { JWT_SECRET } from '../../config/main.js';
-import { createCipher } from '../../utils/crypto.js';
+import { createCipher, encryptionKey } from '../../utils/crypto.js';
 import { CATALOG } from '../../emails/catalog.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CONFIG_PATH = path.resolve(process.env.CONFIG_PATH || path.join(here, '..', '..', 'var', 'settings.json'));
 export const SETTINGS_VERSION = 1;
 
-// Same fallback idea as utils/crypto.js. Set CONFIG_SECRET_KEY in production and never change it:
-// the saved passwords can't be read with another key (Areli would have to type them again).
-const cipher = createCipher(process.env.CONFIG_SECRET_KEY || process.env.GALLERY_ENC_KEY || `dev:${JWT_SECRET}`);
+// Set CONFIG_SECRET_KEY in production and never change it: the saved passwords can't be read with
+// another key (Areli would have to type them again). Without it, GALLERY_ENC_KEY; never JWT_SECRET
+// in production (utils/crypto.js).
+const cipher = createCipher(encryptionKey('CONFIG_SECRET_KEY', 'GALLERY_ENC_KEY'));
 export const decryptSecret = cipher.decrypt;
 
 export const HOSTINGER = {
