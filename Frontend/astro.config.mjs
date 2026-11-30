@@ -7,6 +7,17 @@ import tailwindcss from "@tailwindcss/vite";
 // canonical URLs, hreflang and the sitemap), so changing the domain means rebuilding this image.
 const site = process.env.PUBLIC_SITE_URL || "http://localhost:4321";
 
+// `astro dev` applies trailingSlash before the Vite proxy, so with "always" every /api/... call
+// answers 404 and never reaches the API. Relaxed in development only: the build keeps "always".
+const devApiProxy = {
+  name: "dev-api-proxy",
+  hooks: {
+    "astro:config:setup": ({ command, updateConfig }) => {
+      if (command === "dev") updateConfig({ trailingSlash: "ignore" });
+    },
+  },
+};
+
 export default defineConfig({
   site,
   output: "static",
@@ -17,6 +28,7 @@ export default defineConfig({
   // No UI framework on purpose: the few interactive bits are small bundled scripts (no React runtime, and
   // no inline hydration scripts, so the strict Content-Security-Policy in nginx.conf holds).
   integrations: [
+    devApiProxy,
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en-US", es: "es-US" } },
       filter: (page) => !/\/404\/?$/.test(page),

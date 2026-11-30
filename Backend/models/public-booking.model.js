@@ -14,6 +14,7 @@ import { priceBooking } from '../services/booking-pricing.js';
 import { BLOCKING_STATUSES, LOOKBACK_HOURS, bookingWindow, monthAvailability, slotProblem } from '../services/availability.js';
 import { closuresBetween } from './availability.model.js';
 import { queueEmail } from '../services/email/outbox.js';
+import { turnstileSiteKey } from '../services/turnstile.js';
 import { parseInstant } from '../validators/booking.schemas.js';
 
 // Names the server gives to the location cards that aren't typed (BookingLocation.dc.html).
@@ -106,6 +107,7 @@ class PublicBookingModel {
         depositPercent: settings.depositPercent,
         replyWithinHours: settings.replyWithinHours,
         policyVersion: settings.bookingPolicyVersion,
+        turnstileSiteKey: turnstileSiteKey(), // null = no bot check
       },
     };
   }

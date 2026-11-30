@@ -39,6 +39,8 @@ export const publicBookingBody = body({
   lang: oneOf(PUBLIC_LANGS, 'lang').default('en'),
   // Honeypot: a field people never see. Bots that fill every input fill this one.
   website: yup.string().strict().max(200).default(''),
+  // Cloudflare Turnstile token (services/turnstile.js). Checked only while the bot check is on.
+  turnstileToken: yup.string().strict().max(2048).default(''),
 
   // 1 · Session
   serviceId: id('serviceId').required('Choose a session'),

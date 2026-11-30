@@ -66,6 +66,7 @@
     "lastDay": "Last day",
     "draft": "Draft",
     "expiredOn": "Expired on {{date}}",
+    "deletedOn": "Photos are deleted on {{date}}",
     "expiredNote": "These galleries expired and their photos were removed. Message Areli if you need something from them.",
     "filters": {
       "available": "Available",
@@ -320,8 +321,8 @@
     },
     "howToPay": {
       "title": "How to pay",
-      "note": "Add your name and session date to the note. Areli confirms each payment by hand.",
-      "askAreli": "Text Areli to pay with Zelle or Cash App."
+      "note": "Add your name and session date to the note, then text or email Areli a screenshot. Areli confirms each payment by hand.",
+      "askAreli": "Text Areli to pay with Zelle or Cash App, then send a screenshot of the payment."
     },
     "copy": "Copy",
     "copied": "Copied",

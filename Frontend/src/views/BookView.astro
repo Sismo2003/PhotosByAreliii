@@ -8,6 +8,8 @@
 // ?service=<slug>&package=<key> (shared/services.js) and the form preselects them — keep them.
 // If the API can't be reached the page offers the old way: text, email or Instagram.
 import Layout from "../layouts/Layout.astro";
+import Dialog from "../components/site/Dialog.astro";
+import LegalSections from "../components/site/LegalSections.astro";
 import Photo from "../components/site/Photo.astro";
 import PolicyList from "../components/service/PolicyList.astro";
 import { CONTACT, EXTRAS, PHOTO_RELEASE, SERVICES, SHARED_VARS, SOCIAL } from "../data/site";
@@ -55,13 +57,17 @@ const helloSms = CONTACT.phoneE164 ? smsHref(CONTACT.phoneE164, t("book.message.
 const helloMail = email ? `mailto:${email}?subject=${encodeURIComponent(t("book.h1"))}&body=${encodeURIComponent(t("book.message.hello"))}` : undefined;
 const peopleOptions = tl<Record<string, string>>("book.s4.peopleOptions");
 const heardOptions = tl<Record<string, string>>("book.s4.heardOptions");
-// Photo release checkbox: the label links to the policy (new tab, so the form keeps its state).
+// Photo release checkbox: the label opens the policy in a modal (the href is the fallback: a new tab).
 const releaseLabel = t("book.s4.release", {
-  policy: `<a href="${localizePath("/photo-release/", lang)}" target="_blank" rel="noopener" class="underline">${t("book.s4.releaseLink")}</a>`,
+  policy: `<a href="${localizePath("/photo-release/", lang)}" target="_blank" rel="noopener" data-dialog="release" class="underline">${t("book.s4.releaseLink")}</a>`,
 });
 const countries = countryOptions(lang);
 const howItems = tl<{ title: string; text: string }[]>("book.s5.howItems");
 const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
+const policyShort = tl<string[]>("book.s5.policyShort");
+const paySteps = tl<string[]>("payDeposit.steps");
+const faqHref = localizePath("/faq/", lang);
+const dialogButton = "link-line mt-3 cursor-pointer";
 ---
 
 <Layout lang={lang} title={t("meta.bookTitle")} description={t("meta.bookDescription")}>
@@ -107,6 +113,11 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
 
     <div data-flow hidden class="mt-8 grid gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-20">
       <form data-form novalidate class="min-w-0">
+        <p data-resumed hidden role="status" class="mt-0 mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-soft px-4 py-3">
+          <span>{t("book.resume.text")}</span>
+          <button type="button" data-restart class="link-line cursor-pointer">{t("book.resume.restart")}</button>
+        </p>
+
         <!-- 1 · Session -->
         <section data-step="1">
           <h1 tabindex="-1" class={h1} set:html={t("book.s1.h1")} />
@@ -280,7 +291,7 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
               <span>{t("book.s4.minor")}</span>
             </label>
             <!-- Photo release: optional opt-in (never pre-checked, never required). Tapping the link inside
-                 the label opens the policy in a new tab without ticking the box (HTML label behavior). -->
+                 the label opens the policy without ticking the box (HTML label behavior). -->
             <div class="flex flex-col gap-1.5 border-t border-line pt-5 sm:col-span-2">
               <label class="flex cursor-pointer items-start gap-3.5 text-base leading-6">
                 <input type="checkbox" name="photoRelease" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby="book-release-hint" />
@@ -316,6 +327,7 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
                   <span>
                     <span class="block text-[20px]">{item.title}</span>
                     <span data-how-text={i} class="block text-muted">{item.text}</span>
+                    {i === 1 && <button type="button" data-dialog="pay" class={dialogButton}>{t("payDeposit.button")}</button>}
                   </span>
                 </li>
               ))
@@ -323,14 +335,22 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
           </ol>
 
           <h2 class="eyebrow mt-10 mb-3">{t("book.s5.policy")}</h2>
-          <PolicyList lang={lang} ids={["deposit", "cancelling", "rescheduling", "late", "delivery", "minors"]} />
-          <p class="mt-3 mb-0 text-sm"><a href={localizePath("/policies/", lang)} target="_blank" rel="noopener" class="underline">{t("common.readFullPolicies")}</a></p>
+          <ul class="m-0 list-none border-y border-line px-0 py-3">
+            {policyShort.map((line) => <li class="py-0.5">{line}</li>)}
+          </ul>
+          <button type="button" data-dialog="policy" class={dialogButton}>{t("book.s5.readPolicy")}</button>
 
           <label class="mt-6 flex cursor-pointer items-start gap-3.5">
             <input type="checkbox" name="policyAccepted" class="mt-1 size-5 shrink-0 accent-ink" aria-describedby="err-policy" />
             <span>{t("book.s5.accept")}</span>
           </label>
           <p id="err-policy" data-error-for="policyAccepted" hidden class={err}></p>
+
+          <!-- Bot check (Cloudflare Turnstile): shown only when the API sends a site key (book/turnstile.ts). -->
+          <div data-bot-check hidden class="mt-6">
+            <div data-bot-widget></div>
+            <p data-bot-error role="alert" hidden class={err}></p>
+          </div>
         </section>
 
         <p data-step-error role="alert" class="mt-6 mb-0 min-h-5 text-[15px] text-danger"></p>
@@ -376,7 +396,8 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
             <dd data-sum="balance" class="m-0">—</dd>
           </div>
         </dl>
-        {email && <p class="mt-6 mb-0 text-sm leading-[21px] text-muted italic">{t("book.summary.questions", { email })}</p>}
+        <p class="mt-6 mb-0"><a href={faqHref} class="link-line">{t("book.summary.faq")}</a></p>
+        {email && <p class="mt-4 mb-0 text-sm leading-[21px] text-muted italic">{t("book.summary.questions", { email })}</p>}
       </aside>
     </div>
 
@@ -397,6 +418,7 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
                 <span>
                   <span class="mb-1 block text-[21px]">{item.title}</span>
                   <span data-done-text={i} class="block text-muted">{item.text}</span>
+                  {i === 1 && <button type="button" data-dialog="pay" class={dialogButton}>{t("payDeposit.button")}</button>}
                 </span>
               </li>
             ))
@@ -404,11 +426,36 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
         </ol>
         <div class="mt-9 flex flex-wrap items-center gap-5">
           <a href={localizePath("/", lang)} class="btn btn-primary">{t("book.done.back")}</a>
+          <a href={`${faqHref}#next-steps`} class="link-line">{t("book.done.faq")}</a>
           <a href={localizePath("/services/", lang)} class="link-line">{t("book.done.services")}</a>
         </div>
       </div>
       <Photo photo={photo("graduation-cap-golden-hour")} lang={lang} sizes="(min-width: 1024px) 460px, 100vw" widths={[460, 640, 920]} class="hidden h-[600px] w-full lg:block" />
     </section>
+
+    <!-- Modals: only what is worth reading without leaving the form. -->
+    <Dialog lang={lang} id="pay" title={t("payDeposit.title")}>
+      <ol class="m-0 flex list-none flex-col gap-3 p-0">
+        {
+          paySteps.map((step, i) => (
+            <li class="grid grid-cols-[36px_minmax(0,1fr)] gap-2">
+              <span class="text-muted italic">{String(i + 1).padStart(2, "0")}</span>
+              <span>{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-5 mb-0 border-t border-line pt-4 text-muted">{t("payDeposit.note")}</p>
+    </Dialog>
+    <Dialog lang={lang} id="policy" title={t("book.s5.policy")}>
+      <PolicyList lang={lang} ids={["deposit", "cancelling", "rescheduling", "late", "delivery", "minors"]} />
+    </Dialog>
+    <Dialog lang={lang} id="release" title={t("release.h1")}>
+      <div class="prose-dialog">
+        <p>{t("release.intro")}</p>
+        <LegalSections lang={lang} doc="release" headingLevel="h3" />
+      </div>
+    </Dialog>
   </div>
 
   <script type="application/json" id="book-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />

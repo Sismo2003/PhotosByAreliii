@@ -17,7 +17,9 @@ El flujo de 5 pasos del lienzo (`Booking`, `BookingDate`, `BookingLocation`, `Bo
 - Catálogo, precios y horarios vienen de la API; el resumen del navegador es solo vista previa.
 - Extras con contador − / + (0–10), duración con los minutos de los extras.
 - `?service=<slug>&package=<key>` sigue preseleccionando (todos los botones "Book" del sitio).
-- Borrador en `sessionStorage` (sobrevive a recargar la pestaña; nunca la casilla de la política).
+- Borrador en `localStorage` (`views/book/draft.ts`): vence 2 h después del último cambio, retoma el paso, nunca
+  guarda la casilla de la política (2026-11-30).
+- Modales (cómo pagar, política, uso de fotos) y enlace a `/faq` (2026-11-30).
 - Si la API no responde: la página ofrece SMS / correo / Instagram como antes.
 - Si el horario se ocupa mientras la persona llena el formulario: vuelve al paso 2 con el aviso.
 
@@ -36,8 +38,8 @@ El flujo de 5 pasos del lienzo (`Booking`, `BookingDate`, `BookingLocation`, `Bo
 
 ## Dudas abiertas
 
-- ¿Se muestran en la confirmación los usuarios de Zelle/Cash App? (`PAYMENTS` en `shared/site.js` sigue vacío;
-  hoy el texto dice que el correo explica cómo pagar.)
+- Llenar `PAYMENTS` en `shared/site.js` (vacío): decidido el 2026-11-30 que las cuentas van solo en el correo
+  y el portal; sin ellas el correo sale sin cuentas.
 - Horarios reales de Areli (los 12 del seed son provisionales) y pantalla del admin para editarlos y para
   los días bloqueados (no existe; hoy solo por base de datos).
 - `docs/formulario-publico-booking.md` §5, dudas 2 y 3.

@@ -25,6 +25,7 @@ const en = {
       h('I’d love to photograph you, {{ client.firstName }}.'),
       p('Your date is held for you. To lock it in, please send the deposit before the deadline below.'),
       card('deposit'),
+      p('Pay by Zelle, Cash App or cash, with your name and session date in the note. Then text a screenshot of the payment to {{ business.phone }} or reply to this email.\n\nDon’t see an account above? Text me before sending any money.'),
       card('session'),
       note('The deposit is non-refundable and goes toward your total. If it isn’t received by the deadline, the date is released for other clients.'),
     ],
@@ -36,7 +37,7 @@ const en = {
       h('Just a reminder, {{ client.firstName }}.'),
       p('Your date is still held, but I haven’t received the deposit yet. Please send it before the deadline so I can keep your spot.'),
       card('deposit'),
-      note('Already sent it? Thank you! I’ll confirm as soon as I see it.'),
+      note('Already sent it? Thank you! Text the screenshot to {{ business.phone }} or reply to this email, and I’ll confirm as soon as I see it.'),
     ],
   },
   'booking.confirmed': {
@@ -247,6 +248,7 @@ const es = {
       h('Me encantaría fotografiarte, {{ client.firstName }}.'),
       p('Tu fecha está apartada. Para asegurarla, envía el depósito antes de la fecha límite.'),
       card('deposit'),
+      p('Paga por Zelle, Cash App o efectivo, con tu nombre y la fecha de tu sesión en la nota. Después manda la captura del pago al {{ business.phone }} o responde este correo.\n\n¿No ves una cuenta arriba? Mándame un mensaje antes de enviar dinero.'),
       card('session'),
       note('El depósito no es reembolsable y se descuenta del total. Si no llega a tiempo, la fecha se libera para otros clientes.'),
     ],
@@ -258,7 +260,7 @@ const es = {
       h('Solo un recordatorio, {{ client.firstName }}.'),
       p('Tu fecha sigue apartada, pero todavía no recibo el depósito. Envíalo antes de la fecha límite para conservar tu lugar.'),
       card('deposit'),
-      note('¿Ya lo enviaste? ¡Gracias! Te confirmo en cuanto lo vea.'),
+      note('¿Ya lo enviaste? ¡Gracias! Manda la captura al {{ business.phone }} o responde este correo, y te confirmo en cuanto la vea.'),
     ],
   },
   'booking.confirmed': {

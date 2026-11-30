@@ -58,6 +58,7 @@ Cada página de `src/pages/` (EN) y `src/pages/es/` (ES) solo envuelve una vista
 | `/services/<slug>/` ×6 | `/es/services/<slug>/` | `ServiceView.astro` | `ServiceGraduation`, `ServiceSolos`, `ServiceFamily`, `ServiceMaternity`, `ServiceQuince`, `ServiceBranding` |
 | `/book/` | `/es/book/` | `BookView.astro` + `views/book/*.ts` | `Booking`, `BookingDate`, `BookingLocation`, `BookingDetails`, `BookingReview`, `BookingConfirmed` |
 | `/policies/` | `/es/policies/` | `PoliciesView.astro` | la póliza (PDF del negocio + bloque "Policies" de `Services`) |
+| `/faq/` | `/es/faq/` | `FaqView.astro` | preguntas frecuentes (2026-11-30, no estaba en el lienzo) |
 | `/privacy/`, `/terms/` | `/es/…` | `LegalView.astro` (`doc`) | no estaban en el lienzo; borrador nuevo |
 | `404` | — | `NotFoundView.astro` | — |
 

@@ -1,0 +1,30 @@
+---
+// The sections of a legal text (i18n "privacy" / "terms" / "release"): the legal pages, and the photo
+// release modal on /book. Items may carry a link, so they are rendered as HTML: they come only from our
+// i18n files and shared/ data, never from a visitor.
+import { SHARED_VARS } from "../../data/site";
+import { useT, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+  doc: "privacy" | "terms" | "release";
+  headingLevel?: "h2" | "h3";
+}
+const { lang, doc, headingLevel = "h2" } = Astro.props;
+const { tl } = useT(lang, SHARED_VARS);
+const sections = tl<{ title: string; items: string[] }[]>(`${doc}.sections`);
+const H = headingLevel;
+---
+
+{
+  sections.map((s) => (
+    <section>
+      <H>{s.title}</H>
+      <ul>
+        {s.items.map((i) => (
+          <li set:html={i} />
+        ))}
+      </ul>
+    </section>
+  ))
+}

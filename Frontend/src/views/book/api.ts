@@ -6,7 +6,7 @@ export type ApiExtra = { id: number; name: string; priceCents: number; minutes: 
 export type Catalog = {
   services: ApiService[];
   extras: ApiExtra[];
-  settings: { depositPercent: number; replyWithinHours: number; policyVersion: number };
+  settings: { depositPercent: number; replyWithinHours: number; policyVersion: number; turnstileSiteKey: string | null };
 };
 export type Slot = { time: string; label: string | null; open: boolean };
 export type Month = { month: string; minMonth: string; maxMonth: string; days: { date: string; slots: Slot[] }[] };

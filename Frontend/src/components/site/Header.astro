@@ -13,6 +13,8 @@ const links = [
   { href: localizePath("/", lang) + "#portfolio", label: t("nav.portfolio"), match: null },
   { href: localizePath("/services/", lang), label: t("nav.services"), match: localizePath("/services/", lang) },
   { href: localizePath("/book/", lang), label: t("nav.book"), match: localizePath("/book/", lang) },
+  // Tablets have no room for a fourth link (the footer has it too).
+  { href: localizePath("/faq/", lang), label: t("nav.faq"), match: localizePath("/faq/", lang), wideOnly: true },
 ];
 const isCurrent = (match: string | null) => !!match && here.startsWith(match);
 ---
@@ -26,7 +28,7 @@ const isCurrent = (match: string | null) => !!match && here.startsWith(match);
     <nav aria-label={t("nav.primary")} class="eyebrow flex gap-9">
       {
         links.map((l) => (
-          <a href={l.href} aria-current={isCurrent(l.match) ? "page" : undefined} class:list={[isCurrent(l.match) && "border-b border-ink pb-[3px]"]}>
+          <a href={l.href} aria-current={isCurrent(l.match) ? "page" : undefined} class:list={[l.wideOnly && "max-lg:hidden", isCurrent(l.match) && "border-b border-ink pb-[3px]"]}>
             {l.label}
           </a>
         ))

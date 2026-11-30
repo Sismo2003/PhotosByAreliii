@@ -22,7 +22,7 @@ servicios y los números de la vista previa. `Cache-Control: public, max-age=60`
   "services": [{ "id": 5, "slug": "birthdays-parties", "name": "Birthdays & parties",
     "packages": [{ "id": 7, "name": "Party", "priceCents": 18500, "durationMinutes": 90, "customDescription": "…", "isFeatured": false }] }],
   "extras": [{ "id": 2, "name": "Extra 30 minutes (party sessions)", "priceCents": 5000, "minutes": 30, "serviceIds": [5] }],
-  "settings": { "depositPercent": 50, "replyWithinHours": 24, "policyVersion": 1 }
+  "settings": { "depositPercent": 50, "replyWithinHours": 24, "policyVersion": 1, "turnstileSiteKey": null }
 }
 ```
 
@@ -55,6 +55,7 @@ Crea la solicitud: `Booking` con `source = WEBSITE`, `status = REQUEST`. Cuerpo 
 |---|---|
 | `lang` | `en` \| `es`: idioma del correo "Request received" y `Client.locale` si el cliente es nuevo |
 | `website` | honeypot, tiene que ir vacío |
+| `turnstileToken` | token de Cloudflare Turnstile; obligatorio solo si el catálogo trae `settings.turnstileSiteKey` (`docs/turnstile-integracion.md`) |
 | `serviceId`, `packageId`, `extras: [{ extraId, quantity 1–10 }]` | el precio y la duración se calculan en el servidor |
 | `startsAt` | `"2026-11-17T10:00"` en hora de Phoenix (sin offset) o ISO con offset; tiene que ser un horario ofrecido |
 | `locationKind` | `PRESET` (Lost Dutchman), `STUDIO`, `CAMPUS` u `OTHER` |
@@ -109,5 +110,7 @@ y Express confía en un salto (`trust proxy 1`).
 | `SERVICE_UNAVAILABLE`, `PACKAGE_UNAVAILABLE`, `EXTRA_UNAVAILABLE` | 400 | recarga el catálogo y vuelve al paso 1 |
 | `PHONE_INVALID` | 400 | paso 4, error en el teléfono |
 | `LOCATION_REQUIRED` | 400 | paso 3, error en el lugar |
+| `BOT_CHECK_FAILED` | 403 | pide la verificación otra vez |
+| `BOT_CHECK_UNAVAILABLE` | 503 | avisa e invita a escribir directamente |
 | `RATE_LIMITED` | 429 | mensaje "demasiadas solicitudes" (también si el 429 viene de nginx, sin JSON) |
 | — | 400 | validación de yup: mensaje genérico en el idioma de la página |

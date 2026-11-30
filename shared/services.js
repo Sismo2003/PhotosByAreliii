@@ -58,6 +58,8 @@ export const POLICY = {
   cancelNoticeHours: 48,
   lateGraceMinutes: 30,
   minorAge: 18,
+  // The "photos about to be deleted" email (StudioSettings.expiryReminderHours).
+  photoWarningHours: 48,
 };
 
 // Photo release policy (/photo-release). `version` = the date its text last changed: shown on the page,

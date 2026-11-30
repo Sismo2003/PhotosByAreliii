@@ -95,7 +95,7 @@ Decisiones:
 
 | Qué | Dónde |
 |---|---|
-| Secretos de la API (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`…) | `<repo>/Backend/.env` en el servidor (600) |
+| Secretos de la API (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`, `TURNSTILE_*`…) | `<repo>/Backend/.env` en el servidor (600) |
 | Dominio, certificado, rutas, passwords de MySQL, tag desplegado | `<repo>/deploy/.env` en el servidor (600) — plantilla: `deploy/.env.template` |
 | Datos reales del negocio (teléfono, correos…) | secret `SITE_JS_B64` en GitHub (se hornea en las imágenes) |
 | Fotos, base de datos y config. de correo | `$DATA_DIR/{photos,mysql,config}` (en `grid`: `/mnt/main/pba`); `photos` y `mysql` son discos `.img` en `/etc/fstab`; `config/settings.json` lo edita Areli en Settings → Email |

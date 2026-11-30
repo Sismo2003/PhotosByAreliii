@@ -10,12 +10,13 @@
 import { DateTime, Info } from "luxon";
 import { dialCode, flagOf, formatAsTyped, splitInternational, toCountry, withPrefix } from "../../utils/phone";
 import { ApiError, getCatalog, getMonth, sendRequest, type ApiExtra, type ApiPackage, type ApiService, type Catalog, type Created, type Month } from "./api";
+import { createDraft } from "./draft";
 import { validateStep, type FieldErrors } from "./schema";
 import { sunsetOn } from "./sun";
+import { createBotCheck } from "./turnstile";
 
 const ZONE = "America/Phoenix";
 const MAX_QTY = 10; // MAX_EXTRA_QUANTITY in Backend/validators/booking.schemas.js
-const DRAFT_KEY = "pba-book-draft";
 const STEPS = 5;
 
 type Strings = Record<string, any>;
@@ -105,32 +106,6 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-const storage = {
-  load(): Partial<State> | null {
-    try {
-      const raw = window.sessionStorage.getItem(DRAFT_KEY);
-      return raw ? (JSON.parse(raw) as Partial<State>) : null;
-    } catch {
-      return null;
-    }
-  },
-  save(state: State) {
-    try {
-      // The policy box is ticked again on every visit; the rest survives a reload of the tab.
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...state, policyAccepted: false }));
-    } catch {
-      /* private window / storage blocked: the form still works */
-    }
-  },
-  clear() {
-    try {
-      window.sessionStorage.removeItem(DRAFT_KEY);
-    } catch {
-      /* ignore */
-    }
-  },
-};
-
 // ─── The page ────────────────────────────────────────────────────────────
 
 export function mountBooking(root: HTMLElement, D: Data) {
@@ -146,8 +121,11 @@ export function mountBooking(root: HTMLElement, D: Data) {
   const nextBtn = $<HTMLButtonElement>("[data-next]");
   const backBtn = $<HTMLButtonElement>("[data-back]");
   const stepError = $("[data-step-error]");
+  const resumed = $("[data-resumed]");
 
-  let state: State = { ...blankState(), ...(storage.load() ?? {}) };
+  const draft = createDraft<State>(D.photoReleaseVersion);
+  const saved = draft.load();
+  let state: State = { ...blankState(), ...(saved?.state ?? {}) };
   let step = 1;
   let catalog: Catalog | null = null;
   let monthData: Month | null = null;
@@ -205,7 +183,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
   const startDt = () => (state.date && state.time ? DateTime.fromISO(`${state.date}T${state.time}`, { zone: ZONE }).setLocale(D.lang) : null);
   const timeLabel = (time: string, date: string) => DateTime.fromISO(`${date}T${time}`, { zone: ZONE }).setLocale(D.lang).toLocaleString(DateTime.TIME_SIMPLE);
 
-  const save = () => storage.save(state);
+  const save = () => draft.save(step, state);
 
   // ─── Step 1 · Session ───────────────────────────────────────────────────
 
@@ -512,6 +490,23 @@ export function mountBooking(root: HTMLElement, D: Data) {
     $<HTMLInputElement>("input[name=policyAccepted]").checked = state.policyAccepted;
   }
 
+  // Bot check, only when the API asks for one (catalog.settings.turnstileSiteKey).
+  const botError = $("[data-bot-error]");
+  const showBotError = (message: string | null) => {
+    botError.textContent = message ?? "";
+    botError.hidden = !message;
+  };
+  const botCheck = createBotCheck($("[data-bot-widget]"), D.lang, {
+    onToken: () => showBotError(null),
+    onError: () => showBotError(S.errors.botUnavailable),
+  });
+
+  function renderBotCheck() {
+    const siteKey = catalog?.settings.turnstileSiteKey ?? null;
+    $("[data-bot-check]").hidden = !siteKey;
+    if (siteKey) botCheck.mount(siteKey);
+  }
+
   // ─── Summary (aside) ────────────────────────────────────────────────────
 
   function renderSummary() {
@@ -586,7 +581,10 @@ export function mountBooking(root: HTMLElement, D: Data) {
     }
     if (step === 3) renderLocation();
     if (step === 4) renderDetails();
-    if (step === 5) renderReview();
+    if (step === 5) {
+      renderReview();
+      renderBotCheck();
+    }
     renderSummary();
   }
 
@@ -605,8 +603,10 @@ export function mountBooking(root: HTMLElement, D: Data) {
       }
     }
     clearErrors();
+    resumed.hidden = true;
     step = Math.min(Math.max(target, 1), STEPS);
     if (push) history.pushState({ bookStep: step }, "");
+    save();
     render();
     if (focus) {
       const heading = $<HTMLElement>(`[data-step="${step}"] h1`);
@@ -625,11 +625,17 @@ export function mountBooking(root: HTMLElement, D: Data) {
     const svc = service();
     const p = pkg();
     if (!svc || !p || !state.date || !state.time || !state.locationKind) return goTo(1, { push: false });
+    const turnstileToken = botCheck.token();
+    if (catalog?.settings.turnstileSiteKey && !turnstileToken) {
+      renderBotCheck(); // loads it again if it failed the first time
+      return showBotError(S.errors.botCheck);
+    }
     const hp = $<HTMLInputElement>("input[name=website]").value;
     const trimmed = (v: string) => v.trim() || null;
     const payload = {
       lang: D.lang,
       website: hp,
+      turnstileToken: turnstileToken ?? "",
       serviceId: svc.id,
       packageId: p.id,
       extras: chosenExtras().map((x) => ({ extraId: x.extra.id, quantity: x.quantity })),
@@ -660,9 +666,10 @@ export function mountBooking(root: HTMLElement, D: Data) {
     stepError.textContent = "";
     try {
       const created = await sendRequest(payload);
-      storage.clear();
+      draft.clear();
       showDone(created);
     } catch (error) {
+      botCheck.reset(); // a token works once: the next try needs a new one
       handleSendError(error);
     } finally {
       sending = false;
@@ -699,7 +706,19 @@ export function mountBooking(root: HTMLElement, D: Data) {
       showErrors({ place: "place" });
       return;
     }
-    stepError.textContent = code === "RATE_LIMITED" ? S.errors.rateLimited : code === "OFFLINE" ? S.errors.offline : S.errors.generic;
+    if (code === "BOT_CHECK_FAILED") {
+      // The catalog is read again in case the check was turned on after this page loaded.
+      loadCatalog()
+        .catch(() => {})
+        .then(() => {
+          render();
+          stepError.textContent = S.errors.botCheck;
+        });
+      return;
+    }
+    if (step === STEPS) renderBotCheck();
+    const messages: Record<string, string> = { RATE_LIMITED: S.errors.rateLimited, OFFLINE: S.errors.offline, BOT_CHECK_UNAVAILABLE: S.errors.botUnavailable };
+    stepError.textContent = (code && messages[code]) || S.errors.generic;
   }
 
   function showDone(c: Created) {
@@ -783,7 +802,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
     }
   });
   root.addEventListener("click", (e) => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-extra],[data-day],[data-time],[data-goto],[data-month-prev],[data-month-next],[data-cal-retry],[data-retry]");
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-extra],[data-day],[data-time],[data-goto],[data-month-prev],[data-month-next],[data-cal-retry],[data-retry],[data-restart]");
     if (!target) return;
     if (target.dataset.extra) {
       const id = target.dataset.extra;
@@ -814,6 +833,9 @@ export function mountBooking(root: HTMLElement, D: Data) {
       loadMonth(state.month!);
     } else if (target.hasAttribute("data-retry")) {
       start();
+    } else if (target.hasAttribute("data-restart")) {
+      draft.clear();
+      location.reload();
     }
   });
   window.addEventListener("popstate", (e) => {
@@ -822,6 +844,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
     if (target < step) {
       clearErrors();
       step = target;
+      save();
       render();
     } else if (target > step) goTo(target, { push: false });
   });
@@ -842,6 +865,29 @@ export function mountBooking(root: HTMLElement, D: Data) {
     applyCatalog(await getCatalog());
   }
 
+  // ── Picking up a saved draft ──
+
+  /** False only when the API says the chosen time is gone; the server checks again on send. */
+  async function slotStillOpen() {
+    try {
+      const month = await getMonth(state.date!.slice(0, 7), minutes());
+      return Boolean(month.days.find((d) => d.date === state.date)?.slots.some((s) => s.time === state.time && s.open));
+    } catch {
+      return true;
+    }
+  }
+
+  /** The step to reopen: as far as the draft got, while every step before it is still complete. */
+  async function resumeStep(target: number) {
+    let reach = 1;
+    while (reach < Math.min(target, STEPS) && Object.keys(validateStep(reach, values())).length === 0) reach++;
+    if (reach > 2 && !(await slotStillOpen())) {
+      state.time = null;
+      return { reach: 2, taken: true };
+    }
+    return { reach, taken: false };
+  }
+
   async function start() {
     loading.hidden = false;
     fallback.hidden = true;
@@ -853,15 +899,25 @@ export function mountBooking(root: HTMLElement, D: Data) {
       fallback.hidden = false;
       return;
     }
+    // A draft from another day may hold a date that has passed.
+    if (state.date && state.date < studioToday().toISODate()!) state.date = state.time = null;
+    // A "Book" button for another session starts from the first step, keeping what was typed.
+    const sameSession = saved?.state.serviceSlug === state.serviceSlug && saved?.state.packageId === state.packageId;
+    const { reach, taken } = await resumeStep(saved && sameSession ? saved.step : 1);
     loading.hidden = true;
     flow.hidden = false;
     $("[data-progress]").hidden = false;
-    // A draft from another day may hold a date that has passed.
-    if (state.date && state.date < studioToday().toISODate()!) state.date = state.time = null;
     restoreInputs();
-    step = 1;
-    history.replaceState({ bookStep: 1 }, "");
+    // One history entry per step, so Back walks them as if they had just been filled in. A reload of
+    // the same step already has them. The URL loses ?service=&package= (applied above), so a later
+    // reload keeps what the visitor picked since.
+    const hasHistory = history.state?.bookStep === reach;
+    history.replaceState({ bookStep: hasHistory ? reach : 1 }, "", location.pathname);
+    for (step = hasHistory ? reach : 1; step < reach; ) history.pushState({ bookStep: ++step }, "");
+    resumed.hidden = !saved || !(saved.step > 1 || TEXT_FIELDS.some((name) => state[name]));
+    if (saved || state.serviceSlug) save();
     render();
+    if (taken) stepError.textContent = S.errors.taken;
   }
 
   start();

@@ -1,0 +1,28 @@
+---
+// A modal for what a visitor should read without leaving the page (native <dialog>, no library).
+// Open it with any element carrying data-dialog="<id>"; keep an href on links as the fallback.
+// Use sparingly: only for a policy or instruction needed in the middle of a task.
+import { useT, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+  id: string;
+  title: string;
+}
+const { lang, id, title } = Astro.props;
+const { t } = useT(lang);
+---
+
+<dialog id={`dialog-${id}`} aria-labelledby={`dialog-${id}-title`} class="m-auto max-h-[85dvh] w-[min(620px,calc(100%-32px))] max-w-none flex-col border-0 bg-paper p-0 text-ink backdrop:bg-black/55 open:flex">
+  <div class="flex items-center justify-between gap-4 border-b border-line px-5 sm:px-7">
+    <h2 id={`dialog-${id}-title`} class="eyebrow m-0 py-4">{title}</h2>
+    <button type="button" data-dialog-close class="eyebrow h-11 shrink-0 cursor-pointer text-muted hover:text-ink">{t("dialog.close")} ✕</button>
+  </div>
+  <div class="min-h-0 overflow-y-auto overscroll-contain px-5 py-5 text-[17px] leading-relaxed sm:px-7">
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import "../../utils/dialogs";
+</script>

@@ -16,7 +16,9 @@
     "releaseTitle": "Política de uso de fotos",
     "releaseDescription": "Cuándo {brand} puede compartir fotos de tu sesión en su sitio web y redes sociales, lo que nunca hace y cómo retirar tu permiso.",
     "notFoundTitle": "Página no encontrada",
-    "notFoundDescription": "Esta página no existe."
+    "notFoundDescription": "Esta página no existe.",
+    "faqTitle": "Preguntas frecuentes",
+    "faqDescription": "Cómo reservar una sesión con {brand}: el depósito del {deposit}%, pagar por Zelle, Cash App o efectivo, cambios y tu galería de fotos."
   },
   "nav": {
     "skip": "Ir al contenido",
@@ -31,7 +33,8 @@
     "close": "Cerrar",
     "language": "Idioma",
     "primary": "Principal",
-    "breadcrumb": "Ruta"
+    "breadcrumb": "Ruta",
+    "faq": "FAQ"
   },
   "common": {
     "from": "desde",
@@ -382,7 +385,7 @@
         "id": "payments",
         "title": "Pagos",
         "q": "¿Cómo pago?",
-        "text": "Los pagos se hacen directamente a {owner} (por ejemplo Zelle, Cash App o efectivo) y se registran a mano. Este sitio nunca pide datos de tarjeta."
+        "text": "Los pagos se hacen directamente a {owner} (Zelle, Cash App o efectivo) y se registran a mano. Después de pagar tu depósito, manda la captura al {phone} o responde el correo de confirmación. Este sitio nunca pide datos de tarjeta."
       },
       {
         "id": "sharing",
@@ -391,6 +394,168 @@
         "text": "Solo con tu permiso. Al reservar puedes decir si tus fotos pueden compartirse en las redes y el sitio de {brand}, y qué no quieres que se publique (por ejemplo, las caras de los niños)."
       }
     ]
+  },
+  "faq": {
+    "h1": "¿Dudas? <em>Respuestas.</em>",
+    "lead": "Cómo reservar, pagar y recibir tus fotos.",
+    "topics": "Temas",
+    "actions": {
+      "services": "Ver servicios",
+      "login": "Entrar",
+      "release": "Política de uso de fotos",
+      "text": "Mensaje de texto",
+      "email": "Escríbeme"
+    },
+    "more": "¿Te quedó alguna duda?",
+    "groups": [
+      {
+        "id": "booking",
+        "title": "Reservar",
+        "items": [
+          {
+            "id": "how-to-book",
+            "q": "¿Cómo reservo?",
+            "text": "Elige sesión, fecha y lugar, y envía tu solicitud. La confirmo yo. Hoy no pagas nada."
+          },
+          {
+            "id": "next-steps",
+            "q": "Ya envié mi solicitud, ¿qué sigue?",
+            "steps": [
+              "Espera mi correo de confirmación (revisa spam).",
+              "Escríbeme para pedir los datos de pago y envía el depósito del {deposit}%.",
+              "Mándame la captura del pago por mensaje o respondiendo ese correo.",
+              "Te escribo de nuevo: tu fecha quedó apartada."
+            ]
+          },
+          {
+            "id": "date-secured",
+            "q": "¿Cuándo queda apartada mi fecha?",
+            "text": "Cuando recibo tu depósito. Sin depósito no hay sesión."
+          },
+          {
+            "id": "price",
+            "q": "¿Cuánto cuesta?",
+            "text": "Sesiones desde {from}. Un lugar con cuota o un extra cambia el total (cambio de ropa extra +{outfit}).",
+            "action": "services"
+          },
+          {
+            "id": "minors",
+            "q": "¿Pueden reservar menores?",
+            "text": "Sí. Menores de {age} años necesitan el consentimiento de su madre, padre o tutor."
+          }
+        ]
+      },
+      {
+        "id": "paying",
+        "title": "Pagar",
+        "items": [
+          {
+            "id": "deposit",
+            "q": "¿Cuánto es el depósito?",
+            "text": "El {deposit}% del total. Se descuenta del precio y no es reembolsable."
+          },
+          {
+            "id": "how-to-pay",
+            "q": "¿Cómo pago?",
+            "text": "Zelle, Cash App o efectivo. Cuando confirme tu fecha, escríbeme y te paso los datos para pagar. Pon tu nombre y la fecha de tu sesión en la nota. Este sitio nunca pide datos de tarjeta.",
+            "action": "contact"
+          },
+          {
+            "id": "screenshot",
+            "q": "¿A dónde mando la captura?",
+            "text": "Por mensaje al {phone} o respondiendo mi correo de confirmación. Incluye tu nombre y la fecha de tu sesión.",
+            "action": "contact"
+          },
+          {
+            "id": "deadline",
+            "q": "¿Hasta cuándo puedo pagar el depósito?",
+            "text": "La fecha límite viene en el correo de confirmación. Si el depósito no llega, la fecha se libera."
+          },
+          {
+            "id": "balance",
+            "q": "¿Cuándo pago el resto?",
+            "text": "El día de la sesión."
+          },
+          {
+            "id": "no-email",
+            "q": "No me llegó el correo de confirmación, ¿qué hago?",
+            "text": "Revisa spam. Si no está, escríbeme antes de enviar dinero.",
+            "action": "contact"
+          }
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Cambios y el día de la sesión",
+        "items": [
+          {
+            "id": "cancel",
+            "q": "¿Puedo cancelar?",
+            "text": "Avísame al menos {hours} horas antes de tu sesión. El depósito no se reembolsa."
+          },
+          {
+            "id": "reschedule",
+            "q": "¿Puedo cambiar la fecha?",
+            "text": "Sí, una vez: tu depósito pasa a la nueva fecha. Si esa sesión se cancela, tendrás que reservar de nuevo."
+          },
+          {
+            "id": "late",
+            "q": "¿Y si llego tarde?",
+            "text": "Hay {minutes} minutos de tolerancia. Después cuenta como inasistencia y pierdes el depósito. Avísame.",
+            "action": "contact"
+          },
+          {
+            "id": "prepare",
+            "q": "¿Qué me pongo y qué llevo?",
+            "text": "Cada página de servicio tiene consejos. Además te llega un recordatorio dos días antes.",
+            "action": "services"
+          }
+        ]
+      },
+      {
+        "id": "photos",
+        "title": "Tus fotos",
+        "items": [
+          {
+            "id": "delivery",
+            "q": "¿Cuándo recibo mis fotos?",
+            "text": "Todas editadas, en tu galería privada. Reserva con tiempo y dime para cuándo las necesitas."
+          },
+          {
+            "id": "gallery-access",
+            "q": "¿Cómo entro a mi galería?",
+            "text": "Te llega un correo con el enlace y tu acceso.",
+            "action": "login"
+          },
+          {
+            "id": "gallery-expiry",
+            "q": "¿Hasta cuándo están mis fotos?",
+            "text": "Tu portal muestra el día en que se borran y te aviso por correo {photoWarning} horas antes. Descárgalas antes: después de ese día ya no están.",
+            "action": "login"
+          },
+          {
+            "id": "sharing",
+            "q": "¿Van a publicar mis fotos?",
+            "text": "Solo si lo autorizas al reservar. Puedes retirar el permiso cuando quieras.",
+            "action": "release"
+          }
+        ]
+      }
+    ]
+  },
+  "payDeposit": {
+    "title": "Cómo pagar el depósito",
+    "button": "Cómo pagar",
+    "steps": [
+      "Espera mi correo de confirmación: trae la fecha límite.",
+      "Escríbeme al {phone} para pedir los datos de Zelle o Cash App, o para pagar en efectivo.",
+      "Pon tu nombre y la fecha de tu sesión en la nota.",
+      "Manda la captura al {phone} o responde ese correo."
+    ],
+    "note": "No envíes dinero antes de que confirme tu fecha. El depósito no es reembolsable."
+  },
+  "dialog": {
+    "close": "Cerrar"
   },
   "privacy": {
     "h1": "Aviso de privacidad",
@@ -415,10 +580,12 @@
         ]
       },
       {
-        "title": "Cookies",
+        "title": "Cookies y almacenamiento del navegador",
         "items": [
           "Al iniciar sesión se guarda una sola cookie de sesión, segura y http-only, que te mantiene dentro. No se usa para rastrearte.",
-          "Tu idioma se recuerda en tu navegador para que el sitio abra en el idioma que elegiste."
+          "Tu idioma se recuerda en tu navegador para que el sitio abra en el idioma que elegiste.",
+          "Mientras llenas el formulario de reserva, tus respuestas se guardan solo en tu dispositivo para que puedas continuar después. Dejan de usarse 2 horas después de tu último cambio, y se borran al enviar la solicitud o al presionar Empezar de nuevo.",
+          "Para evitar bots, el último paso del formulario de reserva puede usar Cloudflare Turnstile. En ese caso, Cloudflare procesa datos técnicos de tu navegador, como tu dirección IP, para comprobar que una persona envía la solicitud. Consulta la <a class=\"underline\" href=\"https://www.cloudflare.com/turnstile-privacy-policy/\" target=\"_blank\" rel=\"noopener\">política de privacidad de Cloudflare Turnstile</a>."
         ]
       },
       {
@@ -690,7 +857,7 @@
         },
         {
           "title": "Envías el depósito",
-          "text": "Envía tu depósito del {deposit}% y una captura del pago — sin depósito, la sesión no queda apartada."
+          "text": "Envía tu depósito del {deposit}% y luego la captura por mensaje al {phone} o respondiendo el correo. Sin depósito, la sesión no queda apartada."
         },
         {
           "title": "Tu fecha queda apartada",
@@ -701,7 +868,14 @@
       "accept": "Leí y acepto las políticas de reserva.",
       "noPayment": "Hoy no pagas nada",
       "send": "Enviar solicitud",
-      "sending": "Enviando…"
+      "sending": "Enviando…",
+      "policyShort": [
+        "El depósito del {deposit}% no es reembolsable.",
+        "Cancela al menos {hours} horas antes.",
+        "Puedes cambiar la fecha una vez.",
+        "{minutes} minutos de tolerancia si llegas tarde."
+      ],
+      "readPolicy": "Leer la política"
     },
     "done": {
       "eyebrow": "Solicitud enviada",
@@ -716,7 +890,7 @@
         },
         {
           "title": "Envía el depósito",
-          "text": "El correo explica cómo enviar el depósito del {deposit}% ({amount}). Sin depósito, la sesión no queda apartada — y el depósito no es reembolsable."
+          "text": "Escríbeme al {phone} para pedir los datos de pago y envía el depósito del {deposit}% ({amount}, no reembolsable). Después manda la captura o responde mi correo."
         },
         {
           "title": "Tu sesión queda reservada",
@@ -728,7 +902,8 @@
         }
       ],
       "back": "Volver al sitio",
-      "services": "Ver servicios"
+      "services": "Ver servicios",
+      "faq": "Ver preguntas frecuentes"
     },
     "summary": {
       "title": "Tu reserva",
@@ -740,7 +915,8 @@
       "deposit": "Depósito del {deposit}% cuando confirme",
       "balance": "Resto el día de la sesión",
       "notYet": "Sin elegir",
-      "questions": "¿Dudas antes? Escribe a {email}."
+      "questions": "¿Dudas antes? Escribe a {email}.",
+      "faq": "Ver preguntas frecuentes"
     },
     "errors": {
       "fix": "Revisa los campos marcados.",
@@ -759,6 +935,8 @@
       "notOffered": "Ese horario ya no está disponible. Elige otro, por favor.",
       "catalogChanged": "Las sesiones cambiaron mientras reservabas. Revisa tu elección.",
       "rateLimited": "Demasiadas solicitudes desde esta conexión. Inténtalo más tarde o escríbeme directamente.",
+      "botCheck": "Completa la verificación de seguridad y envía tu solicitud.",
+      "botUnavailable": "La verificación de seguridad no está funcionando. Recarga la página o escríbeme directamente.",
       "generic": "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo o escríbeme directamente.",
       "offline": "No pude conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
     },
@@ -772,6 +950,10 @@
     "instagram": "DM de Instagram",
     "message": {
       "hello": "¡Hola {owner}! Me gustaría reservar una sesión."
+    },
+    "resume": {
+      "text": "Guardamos tus respuestas para que continúes.",
+      "restart": "Empezar de nuevo"
     }
   },
   "footer": {
@@ -783,7 +965,8 @@
     "terms": "Términos",
     "release": "Uso de fotos",
     "policies": "Políticas",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "faq": "Preguntas frecuentes"
   },
   "notFound": {
     "h1": "Esta página no existe.",

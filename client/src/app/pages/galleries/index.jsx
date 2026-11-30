@@ -66,7 +66,10 @@ function GalleryTile({ gallery }) {
               {[gallery.service, when && formatDate(when, "LLL d, yyyy")].filter(Boolean).join(" · ")}
             </p>
             <h2 className="mt-1.5 text-title leading-tight sm:text-title-l">{gallery.title}</h2>
-            <p className="mt-2 text-small text-white/80">{t("galleries.photoCount", { count: gallery.photoCount })}</p>
+            <p className="mt-2 text-small text-white/80">
+              {t("galleries.photoCount", { count: gallery.photoCount })}
+              {gallery.expiresAt && ` · ${t("galleries.deletedOn", { date: formatDate(gallery.expiresAt, "LLL d, yyyy") })}`}
+            </p>
           </div>
         </div>
 

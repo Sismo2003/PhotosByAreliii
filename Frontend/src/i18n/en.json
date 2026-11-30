@@ -16,7 +16,9 @@
     "releaseTitle": "Photo release policy",
     "releaseDescription": "When {brand} may share photos from your session on its website and social media, what it never does, and how to withdraw your permission.",
     "notFoundTitle": "Page not found",
-    "notFoundDescription": "This page doesn’t exist."
+    "notFoundDescription": "This page doesn’t exist.",
+    "faqTitle": "Frequently asked questions",
+    "faqDescription": "How to book a session with {brand}: the {deposit}% deposit, paying by Zelle, Cash App or cash, changes, and your photo gallery."
   },
   "nav": {
     "skip": "Skip to content",
@@ -31,7 +33,8 @@
     "close": "Close",
     "language": "Language",
     "primary": "Main",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "faq": "FAQ"
   },
   "common": {
     "from": "from",
@@ -382,7 +385,7 @@
         "id": "payments",
         "title": "Payments",
         "q": "How do I pay?",
-        "text": "Payments are made directly to {owner} (for example Zelle, Cash App or cash) and recorded by hand. This website never asks for card details."
+        "text": "Payments go directly to {owner} (Zelle, Cash App or cash) and are recorded by hand. After paying your deposit, text a screenshot to {phone} or reply to the confirmation email. This website never asks for card details."
       },
       {
         "id": "sharing",
@@ -391,6 +394,168 @@
         "text": "Only with your permission. When you book you can say whether your photos may be shared on {brand}’s social media and website, and anything you don’t want posted (for example, kids’ faces)."
       }
     ]
+  },
+  "faq": {
+    "h1": "Questions? <em>Answers.</em>",
+    "lead": "How to book, pay and get your photos.",
+    "topics": "Topics",
+    "actions": {
+      "services": "See services",
+      "login": "Sign in",
+      "release": "Photo release policy",
+      "text": "Text me",
+      "email": "Email me"
+    },
+    "more": "Still have a question?",
+    "groups": [
+      {
+        "id": "booking",
+        "title": "Booking",
+        "items": [
+          {
+            "id": "how-to-book",
+            "q": "How do I book?",
+            "text": "Pick a session, date and place, and send your request. I confirm it myself. Nothing is charged today."
+          },
+          {
+            "id": "next-steps",
+            "q": "I sent my request. What happens next?",
+            "steps": [
+              "Wait for my confirmation email (check spam).",
+              "Message me for the payment details and send the {deposit}% deposit.",
+              "Send me a screenshot of the payment, by text or by replying to that email.",
+              "I email you again: your date is locked."
+            ]
+          },
+          {
+            "id": "date-secured",
+            "q": "When is my date secured?",
+            "text": "When I receive your deposit. No deposit, no session secured."
+          },
+          {
+            "id": "price",
+            "q": "How much does it cost?",
+            "text": "Sessions start at {from}. A location fee or an add-on changes the total (extra outfit change +{outfit}).",
+            "action": "services"
+          },
+          {
+            "id": "minors",
+            "q": "Can minors book?",
+            "text": "Yes. Anyone under {age} needs a parent or guardian’s consent."
+          }
+        ]
+      },
+      {
+        "id": "paying",
+        "title": "Paying",
+        "items": [
+          {
+            "id": "deposit",
+            "q": "How much is the deposit?",
+            "text": "{deposit}% of your total. It goes toward the price and is non-refundable."
+          },
+          {
+            "id": "how-to-pay",
+            "q": "How do I pay?",
+            "text": "Zelle, Cash App or cash. Once I confirm your date, message me and I’ll send you the payment details. Add your name and session date to the note. This website never asks for card details.",
+            "action": "contact"
+          },
+          {
+            "id": "screenshot",
+            "q": "Where do I send the screenshot?",
+            "text": "Text it to {phone} or reply to my confirmation email. Include your name and session date.",
+            "action": "contact"
+          },
+          {
+            "id": "deadline",
+            "q": "When is the deposit due?",
+            "text": "The deadline is in the confirmation email. If the deposit doesn’t arrive, the date is released."
+          },
+          {
+            "id": "balance",
+            "q": "When do I pay the rest?",
+            "text": "On the session day."
+          },
+          {
+            "id": "no-email",
+            "q": "I didn’t get the confirmation email. What do I do?",
+            "text": "Check spam. If it isn’t there, message me before sending any money.",
+            "action": "contact"
+          }
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes & session day",
+        "items": [
+          {
+            "id": "cancel",
+            "q": "Can I cancel?",
+            "text": "Let me know at least {hours} hours before your session. The deposit isn’t refunded."
+          },
+          {
+            "id": "reschedule",
+            "q": "Can I reschedule?",
+            "text": "Yes, once: your deposit moves to the new date. If that session is canceled, you’ll need to book again."
+          },
+          {
+            "id": "late",
+            "q": "What if I’m late?",
+            "text": "There’s a {minutes}-minute grace period. After that it’s a no-show and you lose the deposit. Message me.",
+            "action": "contact"
+          },
+          {
+            "id": "prepare",
+            "q": "What should I wear and bring?",
+            "text": "Each service page has tips. You also get a reminder two days before.",
+            "action": "services"
+          }
+        ]
+      },
+      {
+        "id": "photos",
+        "title": "Your photos",
+        "items": [
+          {
+            "id": "delivery",
+            "q": "When do I get my photos?",
+            "text": "Every photo, edited, in your private gallery. Book early and tell me when you need them."
+          },
+          {
+            "id": "gallery-access",
+            "q": "How do I open my gallery?",
+            "text": "You get an email with the link and your sign-in.",
+            "action": "login"
+          },
+          {
+            "id": "gallery-expiry",
+            "q": "How long are my photos available?",
+            "text": "Your portal shows the day they’re deleted, and I email you {photoWarning} hours before. Download them first: after that day they’re gone.",
+            "action": "login"
+          },
+          {
+            "id": "sharing",
+            "q": "Will you post my photos?",
+            "text": "Only if you allow it when you book. You can withdraw that permission at any time.",
+            "action": "release"
+          }
+        ]
+      }
+    ]
+  },
+  "payDeposit": {
+    "title": "How to pay the deposit",
+    "button": "How to pay",
+    "steps": [
+      "Wait for my confirmation email: it has the deadline.",
+      "Message me at {phone} for the Zelle or Cash App details, or to pay in cash.",
+      "Put your name and session date in the note.",
+      "Text the screenshot to {phone} or reply to that email."
+    ],
+    "note": "Don’t send money before I confirm your date. The deposit is non-refundable."
+  },
+  "dialog": {
+    "close": "Close"
   },
   "privacy": {
     "h1": "Privacy policy",
@@ -415,10 +580,12 @@
         ]
       },
       {
-        "title": "Cookies",
+        "title": "Cookies and browser storage",
         "items": [
           "Signing in sets one secure, http-only session cookie that keeps you logged in. It is not used for tracking.",
-          "Your language choice is remembered in your browser so the site opens in the language you picked."
+          "Your language choice is remembered in your browser so the site opens in the language you picked.",
+          "While you fill in the booking form, your answers are saved only on your device so you can continue later. They stop being used 2 hours after your last change, and are deleted when you send the request or press Start over.",
+          "To keep bots out, the last step of the booking form may use Cloudflare Turnstile. Cloudflare then processes technical data from your browser, such as your IP address, to check that a person is sending the request. See the <a class=\"underline\" href=\"https://www.cloudflare.com/turnstile-privacy-policy/\" target=\"_blank\" rel=\"noopener\">Cloudflare Turnstile privacy policy</a>."
         ]
       },
       {
@@ -690,7 +857,7 @@
         },
         {
           "title": "You send the deposit",
-          "text": "Send your {deposit}% deposit and a screenshot of the payment — no deposit, no session secured."
+          "text": "Send your {deposit}% deposit, then the screenshot by text to {phone} or by email reply. No deposit, no session secured."
         },
         {
           "title": "Your date is locked",
@@ -701,7 +868,14 @@
       "accept": "I’ve read and agree to the booking policy.",
       "noPayment": "No payment today",
       "send": "Send request",
-      "sending": "Sending…"
+      "sending": "Sending…",
+      "policyShort": [
+        "The {deposit}% deposit is non-refundable.",
+        "Cancel at least {hours} hours before.",
+        "You can reschedule once.",
+        "{minutes} minutes of grace if you’re late."
+      ],
+      "readPolicy": "Read the policy"
     },
     "done": {
       "eyebrow": "Request sent",
@@ -716,7 +890,7 @@
         },
         {
           "title": "Send the deposit",
-          "text": "The email explains how to send the {deposit}% deposit ({amount}). No deposit, no session secured — and the deposit is non-refundable."
+          "text": "Message me at {phone} for the payment details and send the {deposit}% deposit ({amount}, non-refundable). Then text me the screenshot or reply to my email."
         },
         {
           "title": "You’re booked",
@@ -728,7 +902,8 @@
         }
       ],
       "back": "Back to site",
-      "services": "See services"
+      "services": "See services",
+      "faq": "Read the FAQ"
     },
     "summary": {
       "title": "Your booking",
@@ -740,7 +915,8 @@
       "deposit": "{deposit}% deposit after I confirm",
       "balance": "Balance on session day",
       "notYet": "Not chosen yet",
-      "questions": "Questions first? Email {email}."
+      "questions": "Questions first? Email {email}.",
+      "faq": "Read the FAQ"
     },
     "errors": {
       "fix": "Please check the highlighted fields.",
@@ -759,6 +935,8 @@
       "notOffered": "That time is no longer available. Please pick another one.",
       "catalogChanged": "The sessions changed while you were booking. Please check your choice.",
       "rateLimited": "Too many requests from this connection. Try again later, or message me directly.",
+      "botCheck": "Complete the security check, then send your request.",
+      "botUnavailable": "The security check isn’t working. Reload the page, or message me directly.",
       "generic": "Something went wrong sending your request. Please try again, or message me directly.",
       "offline": "I couldn’t reach the server. Check your connection and try again."
     },
@@ -772,6 +950,10 @@
     "instagram": "Instagram DM",
     "message": {
       "hello": "Hi {owner}! I’d like to book a session."
+    },
+    "resume": {
+      "text": "We kept your answers so you can continue.",
+      "restart": "Start over"
     }
   },
   "footer": {
@@ -783,7 +965,8 @@
     "terms": "Terms",
     "release": "Photo release",
     "policies": "Policies",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "faq": "Frequently asked questions"
   },
   "notFound": {
     "h1": "This page doesn’t exist.",

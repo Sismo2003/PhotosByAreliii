@@ -66,6 +66,7 @@
     "lastDay": "Último día",
     "draft": "Borrador",
     "expiredOn": "Venció el {{date}}",
+    "deletedOn": "Las fotos se borran el {{date}}",
     "expiredNote": "Estas galerías vencieron y sus fotos se eliminaron. Escríbele a Areli si necesitas algo de ellas.",
     "filters": {
       "available": "Disponibles",
@@ -320,8 +321,8 @@
     },
     "howToPay": {
       "title": "Cómo pagar",
-      "note": "Escribe tu nombre y la fecha de tu sesión en la nota. Areli confirma cada pago personalmente.",
-      "askAreli": "Escríbele a Areli para pagar con Zelle o Cash App."
+      "note": "Escribe tu nombre y la fecha de tu sesión en la nota y manda la captura a Areli por mensaje o correo. Areli confirma cada pago personalmente.",
+      "askAreli": "Escríbele a Areli para pagar con Zelle o Cash App y mándale la captura del pago."
     },
     "copy": "Copiar",
     "copied": "Copiado",

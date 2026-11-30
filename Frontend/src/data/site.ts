@@ -4,6 +4,7 @@
 import * as SITE from "@shared/site";
 import { EXTRAS, PHOTO_RELEASE, POLICY, SERVICES, serviceBySlug } from "@shared/services";
 import { money } from "../utils/money";
+import { formatPhone } from "../utils/phone";
 import type { Vars } from "../i18n";
 
 const S = SITE as Record<string, any>;
@@ -27,6 +28,7 @@ export const SHARED_VARS: Vars = {
   owner: BRAND.owner,
   region: AREA.region,
   email: CONTACT.emails?.primary,
+  phone: formatPhone(CONTACT.phoneE164),
   instagram: SOCIAL.instagramHandle,
   outfit: money(extra("outfit")),
   extra30: money(extra("extra30")),
@@ -35,6 +37,7 @@ export const SHARED_VARS: Vars = {
   minutes: POLICY.lateGraceMinutes,
   removalDays: PHOTO_RELEASE.removalDays,
   age: POLICY.minorAge,
+  photoWarning: POLICY.photoWarningHours,
   from: money(Math.min(...SERVICES.map((s: any) => s.from))),
   graduation: money(from("graduation")),
   solos: money(from("solos")),
@@ -49,4 +52,4 @@ export const SHARED_VARS: Vars = {
 };
 
 // Date the policies/privacy/terms texts were last changed (shown on those pages). Update with the copy.
-export const LEGAL_UPDATED = "2026-10-26";
+export const LEGAL_UPDATED = "2026-11-30";

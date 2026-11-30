@@ -1,0 +1,112 @@
+---
+// /faq — short answers to what a client needs before and after booking (i18n "faq"; numbers and the
+// phone come from shared/). `#<item id>` opens that answer, e.g. /faq/#next-steps from /book.
+// Same facts as /policies, the /book copy and the deposit emails: change them together.
+import Layout from "../layouts/Layout.astro";
+import { CONTACT, SHARED_VARS } from "../data/site";
+import { localizePath, useT, type Lang } from "../i18n";
+import { breadcrumbNode, faqNode } from "../seo/jsonld";
+import { smsHref } from "../utils/phone";
+
+type Action = "services" | "login" | "release" | "contact";
+type Item = { id: string; q: string; text?: string; steps?: string[]; action?: Action };
+type Group = { id: string; title: string; items: Item[] };
+
+const { lang } = Astro.props as { lang: Lang };
+const { t, tl } = useT(lang, SHARED_VARS);
+const site = Astro.site!;
+const L = (p: string) => localizePath(p, lang);
+const groups = tl<Group[]>("faq.groups");
+
+const email = CONTACT.emails?.primary;
+const sms = CONTACT.phoneE164 ? smsHref(CONTACT.phoneE164) : undefined;
+const contact = [
+  sms && { href: sms, label: t("faq.actions.text") },
+  email && { href: `mailto:${email}`, label: t("faq.actions.email") },
+].filter((x) => !!x);
+const linksFor = (action?: Action) => {
+  if (!action) return [];
+  if (action === "contact") return contact;
+  const href = { services: L("/services/"), login: "/login", release: L("/photo-release/") }[action];
+  return [{ href, label: t(`faq.actions.${action}`) }];
+};
+
+const jsonLd = [
+  faqNode(groups.flatMap((g) => g.items).map((i) => ({ q: i.q, text: i.text ?? i.steps!.join(" ") }))),
+  breadcrumbNode(site, [
+    { name: t("nav.home"), path: L("/") },
+    { name: t("meta.faqTitle"), path: L("/faq/") },
+  ]),
+];
+---
+
+<Layout lang={lang} title={t("meta.faqTitle")} description={t("meta.faqDescription")} jsonLd={jsonLd}>
+  <section class="page-x container-site max-w-[860px] pt-8 pb-[72px] lg:pt-10 lg:pb-[120px]">
+    <h1 class="mt-0 mb-3 text-[40px] leading-[1.05] font-normal tracking-[-0.02em] lg:text-[56px]" set:html={t("faq.h1")} />
+    <p class="mt-0 mb-8 text-[19px] leading-[29px] text-muted">{t("faq.lead")}</p>
+
+    <nav aria-label={t("faq.topics")} class="flex flex-wrap gap-x-7 gap-y-4 border-y border-line py-4">
+      {groups.map((g) => <a href={`#${g.id}`} class="eyebrow">{g.title}</a>)}
+    </nav>
+
+    {
+      groups.map((g) => (
+        <section id={g.id} class="mt-12 scroll-mt-6">
+          <h2 class="eyebrow mt-0 mb-3 text-muted">{g.title}</h2>
+          <div class="border-b border-line">
+            {g.items.map((item) => (
+              <details id={item.id} open={item.id === "next-steps"} class="group scroll-mt-6 border-t border-line">
+                <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <h3 class="m-0 text-[20px] leading-tight font-normal sm:text-[22px]">{item.q}</h3>
+                  <span aria-hidden="true" class="text-2xl leading-none text-muted group-open:rotate-45">+</span>
+                </summary>
+                <div class="pr-8 pb-5">
+                  {item.text && <p class="m-0">{item.text}</p>}
+                  {item.steps && (
+                    <ol class="m-0 flex list-none flex-col gap-2 p-0">
+                      {item.steps.map((step, i) => (
+                        <li class="grid grid-cols-[36px_minmax(0,1fr)] gap-2">
+                          <span class="text-muted italic">{String(i + 1).padStart(2, "0")}</span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {item.action && (
+                    <p class="mt-4 mb-0 flex flex-wrap gap-6">
+                      {linksFor(item.action).map((l) => (
+                        <a href={l.href} class="link-line">{l.label}</a>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <div class="mt-14 bg-soft p-6 lg:p-8">
+      <h2 class="mt-0 mb-4 text-2xl font-normal">{t("faq.more")}</h2>
+      <div class="flex flex-wrap gap-3">
+        <a href={L("/book/")} class="btn btn-primary">{t("common.bookSession")}</a>
+        {contact.map((l) => <a href={l.href} class="btn btn-outline">{l.label}</a>)}
+      </div>
+      <p class="mt-5 mb-0"><a href={L("/policies/")} class="underline">{t("common.readFullPolicies")}</a></p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // A link to one question opens it (also from another page: /faq/#next-steps).
+  const openTarget = () => {
+    const node = document.getElementById(location.hash.slice(1));
+    if (node instanceof HTMLDetailsElement) {
+      node.open = true;
+      node.scrollIntoView({ block: "start" });
+    }
+  };
+  window.addEventListener("hashchange", openTarget);
+  openTarget();
+</script>

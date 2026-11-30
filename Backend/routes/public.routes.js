@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { botCheck } from '../middlewares/bot-check.middleware.js';
 import { validate } from '../middlewares/validate.middleware.js';
 import { availabilityQuery, publicBookingBody } from '../validators/public-booking.schemas.js';
 import { createRequest, getAvailability, getCatalog } from '../controllers/public-booking.controller.js';
@@ -28,6 +29,6 @@ const sendLimit = limited('send', 60 * 60 * 1000, 8, 'Too many requests from thi
 
 router.get('/catalog', readLimit, getCatalog);
 router.get('/availability', readLimit, validate(availabilityQuery, 'query'), getAvailability);
-router.post('/bookings', sendLimit, validate(publicBookingBody), createRequest);
+router.post('/bookings', sendLimit, validate(publicBookingBody), botCheck, createRequest);
 
 export default router;

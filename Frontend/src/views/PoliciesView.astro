@@ -1,19 +1,18 @@
 ---
-// /policies — the booking policy ("la póliza"), from Photos By Areliii LLC.pdf. Also an FAQPage in
-// JSON-LD: answer engines quote these answers directly.
+// /policies — the booking policy ("la póliza"), from Photos By Areliii LLC.pdf. The question-and-answer
+// version, with the FAQPage JSON-LD, is /faq (FaqView.astro).
 import Layout from "../layouts/Layout.astro";
 import PolicyList from "../components/service/PolicyList.astro";
 import { LEGAL_UPDATED, SHARED_VARS } from "../data/site";
 import { localizePath, useT, type Lang } from "../i18n";
-import { breadcrumbNode, faqNode } from "../seo/jsonld";
+import { breadcrumbNode } from "../seo/jsonld";
 import { formatLongDate } from "../utils/date";
 
 const { lang } = Astro.props as { lang: Lang };
-const { t, tl } = useT(lang, SHARED_VARS);
+const { t } = useT(lang, SHARED_VARS);
 const site = Astro.site!;
 const L = (p: string) => localizePath(p, lang);
 const jsonLd = [
-  faqNode(tl<{ q: string; text: string }[]>("policies.items")),
   breadcrumbNode(site, [
     { name: t("nav.home"), path: L("/") },
     { name: t("policies.h1"), path: L("/policies/") },
@@ -30,6 +29,7 @@ const jsonLd = [
     <div class="mt-10 flex flex-wrap items-center gap-6">
       <a href={L("/book/")} class="btn btn-primary">{t("common.bookSession")}</a>
       <a href={L("/services/")} class="link-line">{t("common.seeServices")}</a>
+      <a href={L("/faq/")} class="link-line">{t("footer.faq")}</a>
     </div>
   </section>
 </Layout>
