@@ -5,12 +5,13 @@ import * as yup from "yup";
 import { DateTime } from "luxon";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { STUDIO_ZONE } from "../../utils/date";
+import { toCountry } from "../../utils/phone";
 
 export type FieldErrors = Record<string, string>;
 
 const LOCATION_TYPED = ["CAMPUS", "OTHER"];
 
-const isPhone = (v?: string | null) => Boolean(v && parsePhoneNumberFromString(v, "US")?.isValid());
+const isPhone = (v: string | null | undefined, country: unknown) => Boolean(v && parsePhoneNumberFromString(v, toCountry(country as string))?.isValid());
 
 const today = () => DateTime.now().setZone(STUDIO_ZONE).startOf("day");
 
@@ -38,7 +39,7 @@ const step4 = yup.object({
   firstName: yup.string().trim().required("firstName").max(80, "tooLong"),
   lastName: yup.string().trim().required("lastName").max(80, "tooLong"),
   email: yup.string().trim().required("email").max(190, "tooLong").email("email"),
-  phone: yup.string().trim().required("phone").max(40, "tooLong").test("phone", "phone", isPhone),
+  phone: yup.string().trim().required("phone").max(40, "tooLong").test("phone", "phone", (v, ctx) => isPhone(v, ctx.parent.phoneCountry)),
   schoolAndColors: yup.string().nullable().trim().max(200, "tooLong"),
   photosNeededBy: yup
     .string()

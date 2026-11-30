@@ -639,6 +639,7 @@
       "lastName": "Apellido",
       "email": "Correo",
       "phone": "Teléfono",
+      "country": "Código de país",
       "people": "¿Cuántas personas?",
       "peopleOptions": {
         "JUST_ME": "Solo yo",
@@ -750,7 +751,7 @@
       "firstName": "Escribe tu nombre.",
       "lastName": "Escribe tu apellido.",
       "email": "Escribe un correo válido, como tu@correo.com.",
-      "phone": "Escribe un teléfono completo, como (480) 555-0123.",
+      "phone": "Escribe un teléfono completo y revisa el código de país (EE. UU.: (480) 555-0123).",
       "photosBy": "Elige una fecha de hoy en adelante.",
       "tooLong": "Es demasiado largo.",
       "policy": "Acepta las políticas de reserva.",

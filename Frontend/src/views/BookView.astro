@@ -14,7 +14,7 @@ import { CONTACT, EXTRAS, PHOTO_RELEASE, SERVICES, SHARED_VARS, SOCIAL } from ".
 import { SERVICE_PHOTOS, photo } from "../data/photos";
 import { localizePath, useT, type Lang } from "../i18n";
 import { money } from "../utils/money";
-import { smsHref } from "../utils/phone";
+import { DEFAULT_COUNTRY, countryOptions, dialCode, flagOf, smsHref } from "../utils/phone";
 
 const { lang } = Astro.props as { lang: Lang };
 const { t, tl } = useT(lang, SHARED_VARS);
@@ -59,6 +59,7 @@ const heardOptions = tl<Record<string, string>>("book.s4.heardOptions");
 const releaseLabel = t("book.s4.release", {
   policy: `<a href="${localizePath("/photo-release/", lang)}" target="_blank" rel="noopener" class="underline">${t("book.s4.releaseLink")}</a>`,
 });
+const countries = countryOptions(lang);
 const howItems = tl<{ title: string; text: string }[]>("book.s5.howItems");
 const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
 ---
@@ -226,7 +227,18 @@ const doneSteps = tl<{ title: string; text: string }[]>("book.done.steps");
             </div>
             <div class="flex flex-col gap-1">
               <label for="book-phone" class="field-label">{t("book.s4.phone")}</label>
-              <input id="book-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required class="field-input" aria-describedby="err-phone" />
+              <div class="flex min-w-0 gap-3">
+                <!-- Only the flag and prefix are visible; the transparent native select on top keeps the
+                     phone's own picker, with the full country names. -->
+                <div class="relative flex h-[42px] shrink-0 items-center gap-1.5 border-b border-faint focus-within:border-ink">
+                  <span data-phone-prefix aria-hidden="true" class="whitespace-nowrap">{flagOf(DEFAULT_COUNTRY)} {dialCode(DEFAULT_COUNTRY)}</span>
+                  <span aria-hidden="true" class="text-xs text-muted">▾</span>
+                  <select name="phoneCountry" autocomplete="off" aria-label={t("book.s4.country")} class="absolute inset-0 h-full w-full cursor-pointer appearance-none text-[18px] opacity-0">
+                    {countries.map((c) => <option value={c.country} selected={c.country === DEFAULT_COUNTRY}>{c.label}</option>)}
+                  </select>
+                </div>
+                <input id="book-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required class="field-input min-w-0 flex-1" aria-describedby="err-phone" />
+              </div>
               <p id="err-phone" data-error-for="phone" hidden class={err}></p>
             </div>
             <div class="flex flex-col gap-1">

@@ -639,6 +639,7 @@
       "lastName": "Last name",
       "email": "Email",
       "phone": "Phone",
+      "country": "Country code",
       "people": "How many people?",
       "peopleOptions": {
         "JUST_ME": "Just me",
@@ -750,7 +751,7 @@
       "firstName": "Enter your first name.",
       "lastName": "Enter your last name.",
       "email": "Enter a valid email, like you@email.com.",
-      "phone": "Enter a complete phone number, like (480) 555-0123.",
+      "phone": "Enter a complete phone number and check the country code (US: (480) 555-0123).",
       "photosBy": "Choose a date from today on.",
       "tooLong": "This is too long.",
       "policy": "Please accept the booking policy.",

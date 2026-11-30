@@ -8,6 +8,7 @@
 //   - dates with Luxon in America/Phoenix, phones with libphonenumber-js (CLAUDE.md);
 //   - nothing typed by the visitor is ever inserted as HTML.
 import { DateTime, Info } from "luxon";
+import { dialCode, flagOf, formatAsTyped, splitInternational, toCountry, withPrefix } from "../../utils/phone";
 import { ApiError, getCatalog, getMonth, sendRequest, type ApiExtra, type ApiPackage, type ApiService, type Catalog, type Created, type Month } from "./api";
 import { validateStep, type FieldErrors } from "./schema";
 import { sunsetOn } from "./sun";
@@ -41,7 +42,8 @@ type State = {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
+  phone: string; // as typed; the prefix comes from phoneCountry
+  phoneCountry: string;
   partySize: string;
   heardFrom: string;
   schoolAndColors: string;
@@ -69,6 +71,7 @@ const blankState = (): State => ({
   lastName: "",
   email: "",
   phone: "",
+  phoneCountry: "US",
   partySize: "",
   heardFrom: "",
   schoolAndColors: "",
@@ -457,6 +460,27 @@ export function mountBooking(root: HTMLElement, D: Data) {
     $("[data-only-release]").hidden = !state.photoRelease;
   }
 
+  // Phone: the selector shows the prefix, the field holds the number in that country's format.
+  const phoneInput = $<HTMLInputElement>("input[name=phone]");
+  const countrySelect = $<HTMLSelectElement>("select[name=phoneCountry]");
+
+  function renderCountry() {
+    const country = toCountry(state.phoneCountry);
+    countrySelect.value = country;
+    $("[data-phone-prefix]").textContent = `${flagOf(country)} ${dialCode(country)}`;
+  }
+
+  /** `reformat` is false while deleting or editing mid-number, so the caret and the punctuation stay put. */
+  function onPhoneInput(reformat: boolean) {
+    const full = splitInternational(phoneInput.value);
+    if (full) {
+      state.phoneCountry = full.country;
+      phoneInput.value = full.national;
+      renderCountry();
+    } else if (reformat) phoneInput.value = formatAsTyped(phoneInput.value, toCountry(state.phoneCountry));
+    state.phone = phoneInput.value;
+  }
+
   // ─── Step 5 · Review ────────────────────────────────────────────────────
 
   function renderReview() {
@@ -468,7 +492,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
       [S.summary.extras, chosenExtras().map((x) => (x.quantity > 1 ? `${extraName(x.extra)} × ${x.quantity}` : extraName(x.extra))).join(", ") || "—", 1],
       [S.steps.date, start ? `${start.toLocaleString(DateTime.DATE_HUGE)} · ${start.toLocaleString(DateTime.TIME_SIMPLE)}` : "—", 2],
       [S.steps.location, locationName() ?? "—", 3],
-      [S.s5.client, [`${state.firstName.trim()} ${state.lastName.trim()}`.trim(), state.email.trim(), state.phone.trim()].filter(Boolean).join(" · "), 4],
+      [S.s5.client, [`${state.firstName.trim()} ${state.lastName.trim()}`.trim(), state.email.trim(), withPrefix(state.phone, toCountry(state.phoneCountry))].filter(Boolean).join(" · "), 4],
       [S.s5.photos, !state.photoRelease ? S.s5.photosPrivate : state.doNotPostNotes.trim() ? fill(S.s5.photosSharedExcept, { notes: state.doNotPostNotes.trim() }) : S.s5.photosShared, 4],
     ];
     $("[data-review]").replaceChildren(
@@ -615,7 +639,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
       firstName: state.firstName.trim(),
       lastName: state.lastName.trim(),
       email: state.email.trim(),
-      phone: state.phone.trim(),
+      phone: withPrefix(state.phone, toCountry(state.phoneCountry)),
       partySize: state.partySize || null,
       heardFrom: state.heardFrom || null,
       schoolAndColors: svc.slug === "graduation" ? trimmed(state.schoolAndColors) : null,
@@ -719,6 +743,16 @@ export function mountBooking(root: HTMLElement, D: Data) {
     } else if (t.name === "package") {
       state.packageId = Number(t.value);
       renderSummary();
+    } else if (t.name === "phoneCountry") {
+      state.phoneCountry = t.value;
+      // Regroup what is already typed in the new country's format.
+      phoneInput.value = formatAsTyped(phoneInput.value.replace(/[^\d+]/g, ""), toCountry(t.value));
+      state.phone = phoneInput.value;
+      renderCountry();
+      if (!validateStep(step, values()).phone) {
+        $("[data-error-for=phone]").hidden = true;
+        phoneInput.removeAttribute("aria-invalid");
+      }
     } else if (t.name === "locationKind") {
       state.locationKind = t.value;
       renderLocation();
@@ -734,7 +768,10 @@ export function mountBooking(root: HTMLElement, D: Data) {
   form.addEventListener("input", (e) => {
     const t = e.target as HTMLInputElement;
     if ((TEXT_FIELDS as readonly string[]).includes(t.name)) {
-      (state as any)[t.name] = t.value;
+      if (t.name === "phone") {
+        const { inputType } = e as InputEvent;
+        onPhoneInput(!inputType?.startsWith("delete") && t.selectionStart === t.value.length);
+      } else (state as any)[t.name] = t.value;
       if (t.name === "place") renderSummary();
       // The error under a field goes away as soon as it's fixed.
       const errorNode = root.querySelector<HTMLElement>(`[data-error-for="${t.name}"]`);
@@ -795,6 +832,7 @@ export function mountBooking(root: HTMLElement, D: Data) {
     for (const name of TEXT_FIELDS) {
       for (const input of $$<HTMLInputElement>(`[name="${name}"]`, form)) input.value = state[name] ?? "";
     }
+    renderCountry();
     $<HTMLInputElement>("input[name=minorConsent]").checked = state.minorConsent;
     $<HTMLInputElement>("input[name=photoRelease]").checked = state.photoRelease === true;
     $<HTMLInputElement>("input[name=photosNeededBy]").min = studioToday().toISODate()!;

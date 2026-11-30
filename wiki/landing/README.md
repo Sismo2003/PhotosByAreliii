@@ -23,6 +23,7 @@ Login: enlaza al login único de [[portal-cliente]]. Handoff detallado: `Fronten
 - [[2026-11-10-book-flujo-real]] — `/book` de 5 pasos, API pública, cliente que vuelve, correos, sin React
 - [[2026-11-19-inicio-mobile]] — inicio en mobile: portada sin foto, Moments con swipe, barra fija para reservar
 - [[2026-11-19-politica-uso-fotos]] — política de uso de fotos (`/photo-release`), casilla opt-in en `/book`, firma guardada en la reserva
+- [[2026-11-30-book-telefono-por-pais]] — selector de país (+1 por defecto) y formato al escribir en `/book`
 
 ## Decisiones clave
 
