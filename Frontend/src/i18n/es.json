@@ -686,7 +686,7 @@
       "howItems": [
         {
           "title": "Reviso tu solicitud",
-          "text": "En menos de {hours} horas confirmo tu fecha — o te propongo otro horario si ya está ocupado."
+          "text": "Confirmo tu fecha — o te propongo otro horario si ya está ocupado."
         },
         {
           "title": "Envías el depósito",
@@ -708,7 +708,7 @@
       "requestNo": "Solicitud n.º {code}",
       "h1": "Solicitud enviada, {name}",
       "when": "{date} a las {time} · {place}.",
-      "reply": "La reviso y te respondo en menos de {hours} horas. Todavía no se cobra nada.",
+      "reply": "La reviso y te respondo. Todavía no se cobra nada.",
       "steps": [
         {
           "title": "Confirmo tu fecha",
@@ -740,7 +740,7 @@
       "deposit": "Depósito del {deposit}% cuando confirme",
       "balance": "Resto el día de la sesión",
       "notYet": "Sin elegir",
-      "questions": "¿Dudas antes? Escribe a {email} — respondo en menos de un día."
+      "questions": "¿Dudas antes? Escribe a {email}."
     },
     "errors": {
       "fix": "Revisa los campos marcados.",
@@ -764,7 +764,7 @@
     },
     "fallback": {
       "title": "La reserva en línea no está disponible en este momento.",
-      "text": "Igual puedes pedir una fecha por mensaje — respondo en menos de un día.",
+      "text": "Igual puedes pedir una fecha por mensaje.",
       "retry": "Intentar de nuevo"
     },
     "text": "Mensaje de texto",

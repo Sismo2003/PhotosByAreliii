@@ -14,7 +14,7 @@ const en = {
     preheader: 'Your date isn’t booked yet — I’ll get back to you soon.',
     blocks: [
       h('Request sent, {{ client.firstName }}.'),
-      p('Thank you for thinking of me! I got your request {{ booking.code }} and I’ll get back to you within a day.\n\nYour date isn’t booked yet: I’ll confirm it by email, with the deposit details.'),
+      p('Thank you for thinking of me! I got your request {{ booking.code }} and I’ll get back to you.\n\nYour date isn’t booked yet: I’ll confirm it by email, with the deposit details.'),
       card('session'),
     ],
   },
@@ -236,7 +236,7 @@ const es = {
     preheader: 'Tu fecha todavía no está reservada — te respondo pronto.',
     blocks: [
       h('Solicitud enviada, {{ client.firstName }}.'),
-      p('¡Gracias por pensar en mí! Recibí tu solicitud {{ booking.code }} y te respondo en menos de un día.\n\nTu fecha todavía no está reservada: te la confirmo por correo, con los datos del depósito.'),
+      p('¡Gracias por pensar en mí! Recibí tu solicitud {{ booking.code }} y te respondo.\n\nTu fecha todavía no está reservada: te la confirmo por correo, con los datos del depósito.'),
       card('session'),
     ],
   },

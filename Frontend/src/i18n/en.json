@@ -686,7 +686,7 @@
       "howItems": [
         {
           "title": "I review your request",
-          "text": "Within {hours} hours I confirm your date — or suggest another time if it’s taken."
+          "text": "I’ll confirm your date — or suggest another time if it’s taken."
         },
         {
           "title": "You send the deposit",
@@ -708,7 +708,7 @@
       "requestNo": "Request no. {code}",
       "h1": "Request sent, {name}",
       "when": "{date} at {time} · {place}.",
-      "reply": "I’ll review it and reply within {hours} hours. Nothing is charged yet.",
+      "reply": "I’ll review it and get back to you. Nothing is charged yet.",
       "steps": [
         {
           "title": "I confirm your date",
@@ -740,7 +740,7 @@
       "deposit": "{deposit}% deposit after I confirm",
       "balance": "Balance on session day",
       "notYet": "Not chosen yet",
-      "questions": "Questions first? Email {email} — I reply within a day."
+      "questions": "Questions first? Email {email}."
     },
     "errors": {
       "fix": "Please check the highlighted fields.",
@@ -764,7 +764,7 @@
     },
     "fallback": {
       "title": "Online booking isn’t available right now.",
-      "text": "You can still request a date by message — I reply within a day.",
+      "text": "You can still request a date by message.",
       "retry": "Try again"
     },
     "text": "Text",
