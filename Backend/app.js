@@ -15,7 +15,9 @@ import summaryRoutes from './routes/summary.routes.js';
 import { galleryRouter, storageRouter } from './routes/gallery.routes.js';
 import overviewRoutes from './routes/overview.routes.js';
 import publicRoutes from './routes/public.routes.js';
+import pushRoutes from './routes/push.routes.js';
 import serviceRoutes from './routes/service.routes.js';
+import studioSettingsRoutes from './routes/studio-settings.routes.js';
 import { HttpError, sendError } from './utils/http.js';
 
 const app = express();
@@ -40,6 +42,8 @@ app.use('/api/admin/availability', availabilityRoutes);
 app.use('/api/admin/email', emailRoutes);
 app.use('/api/admin/mail', mailRoutes);
 app.use('/api/admin/summary', summaryRoutes);
+app.use('/api/admin/settings', studioSettingsRoutes);
+app.use('/api/admin/push', pushRoutes);
 
 // CLIENT PORTAL (photosbyareliii.com/client/)
 app.use('/api/client', clientPortalRoutes);

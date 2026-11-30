@@ -6,6 +6,7 @@ import { sampleData } from '../../emails/fixtures.js';
 import { problemsOf, render } from '../../emails/render.js';
 import EmailModel from '../../models/email.model.js';
 import { HttpError } from '../../utils/http.js';
+import { startMailWatcher } from './mail-watcher.js';
 import { queueEmail } from './outbox.js';
 import { startScheduler } from './scheduler.js';
 import { getSettings, loadSettings, settingsError } from './settings.js';
@@ -21,6 +22,7 @@ export async function startEmail() {
   await loadSettings();
   startWorker();
   startScheduler();
+  startMailWatcher(); // new mail → push notification (docs/notificaciones.md)
 }
 
 /** Where emails really go right now — the admin says it in one line. */
@@ -41,7 +43,7 @@ export function sendingState() {
 export async function preview(key, locale, content) {
   if (!CATALOG_BY_KEY[key]) throw new HttpError(404, 'Unknown email');
   const clean = cleanContent(content);
-  const email = await render(clean, locale, sampleData(key, locale));
+  const email = await render(clean, locale, await sampleData(key, locale));
   return { ...email, problems: problemsOf(key, clean) };
 }
 
@@ -55,7 +57,7 @@ export async function sendTest(key, locale, content, to, actorId) {
   const clean = cleanContent(content);
   const row = await queueEmail(null, key, {
     to, locale, isTest: true,
-    data: { testContent: clean, sample: sampleData(key, locale), actorId },
+    data: { testContent: clean, sample: await sampleData(key, locale), actorId },
   });
   setImmediate(tick); // don't wait for the next 5-second tick
   return row;

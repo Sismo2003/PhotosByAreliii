@@ -4,7 +4,7 @@ import { nowInStudio } from '../utils/date.js';
 import { ALWAYS_VARS, CATALOG_BY_KEY } from './catalog.js';
 import { appUrls, businessVars, formatDay, formatTime, paymentVars } from './format.js';
 
-export function sampleData(key, locale = 'en') {
+export async function sampleData(key, locale = 'en') {
   const entry = CATALOG_BY_KEY[key];
   const es = locale === 'es';
   const now = nowInStudio().setLocale(locale);
@@ -28,7 +28,8 @@ export function sampleData(key, locale = 'en') {
       reason: es ? 'Pronóstico de lluvia' : 'Rain in the forecast',
       portalUrl: `${urls.client}/bookings`,
     },
-    payment: paymentVars(),
+    // The real accounts, so the preview shows what clients will see.
+    payment: await paymentVars(),
     gallery: {
       title: 'Emily Tran · Golden hour',
       url: `${urls.client}/galleries`,

@@ -40,7 +40,7 @@ export const CATALOG = [
   },
   {
     key: 'booking.deposit_reminder', group: 'booking', name: 'Deposit reminder', trigger: 'scheduled', switch: 'on',
-    when: '12 hours before the deposit is due, if it hasn’t been paid.',
+    when: 'Before the deposit is due (Settings → Studio), if it hasn’t been paid.',
     vars: ['booking', 'payment'], cards: ['session', 'deposit'], wired: true,
   },
   {

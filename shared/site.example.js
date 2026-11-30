@@ -42,6 +42,8 @@ export const AREA = {
 };
 
 // Payments are manual (no gateway): the client sends the money and Areli records it in the admin.
+// Areli sets the real accounts in the admin (Settings → Studio, StudioSettings); these are only the
+// fallback while that is empty.
 export const PAYMENTS = {
   zelle: "",
   cashApp: "",

@@ -147,10 +147,11 @@ Todo por Tailscale (`ssh -p <puerto> <usuario>@<host-tailscale>`).
 7. **Crear el administrador** (la base nace vacía; el seed no corre solo):
    ```bash
    docker exec -it -e CONFIRM_SEED=yes -e SEED_ADMIN_EMAIL=<correo> -e SEED_ADMIN_PHONE='<teléfono>' \
-     -e SEED_ADMIN_NAME=<nombre> -e SEED_ADMIN_PASSWORD='<contraseña>' \
+     -e SEED_ADMIN_USERNAME=<usuario> -e SEED_ADMIN_NAME=<nombre> -e SEED_ADMIN_PASSWORD='<contraseña>' \
      -w /repo/database pba-api node seeds/seed.js      # sin SEED_ADMIN_PASSWORD genera una y la imprime UNA vez
    ```
-   El inicio de sesión acepta correo o teléfono.
+   El inicio de sesión acepta correo, teléfono o usuario. Si ya hay un admin con ese correo, teléfono o
+   usuario, el seed lo actualiza en lugar de crear otro.
    El seed es idempotente (catálogo, ajustes y disponibilidad solo se crean si faltan).
 
 ---

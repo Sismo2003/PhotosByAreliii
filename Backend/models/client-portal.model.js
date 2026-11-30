@@ -14,6 +14,7 @@ import { OWNER, USAGE_TERMS, licenseeOf } from '../services/photo-rights.js';
 import { nowInStudio, toStudio } from '../utils/date.js';
 import { ACTIVE_STATUSES, deriveContext, isActive, isPastSession, paidCents } from '../services/booking-derive.js';
 import { BRAND, CONTACT } from '../../shared/site.js';
+import StudioSettingsModel from './studio-settings.model.js';
 
 const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 60;
@@ -432,6 +433,8 @@ class ClientPortalModel {
       },
     });
     return {
+      // Where to send the money (Settings → Studio). Shown only while something is owed.
+      howToPay: await StudioSettingsModel.payments(),
       bookings: rows.map((b) => {
         const paid = paidCents(b.payments);
         const awaiting = b.status === 'AWAITING_DEPOSIT';

@@ -1,7 +1,7 @@
 // "Forgot password" (docs/recuperar-password-plan.md). Rules:
 //   - Same answer whether or not we have the account. For one we don't have (or a deleted client)
 //     nothing is created or sent, but the request is recorded so the wait and the cap are identical.
-//   - Limits per identifier (lowercase email or E.164 phone), kept in the database so a restart
+//   - Limits per identifier (lowercase email, E.164 phone or lowercase username), kept in the database so a restart
 //     doesn't lift them: 1 request every 5 minutes; at most 5 in 24 hours, then blocked until
 //     24 hours after the last one. Rejected attempts don't count.
 //   - The link (30 minutes, one use) lives only in the encrypted `secrets` of the outbox row.
@@ -16,6 +16,7 @@ import { checkEmailAddress } from '../utils/email-check.js';
 import { HttpError } from '../utils/http.js';
 import { PASSWORD_MAX, checkPassword } from '../utils/password-rules.js';
 import { toE164 } from '../utils/phone.js';
+import { normalizeUsername, isValidUsername } from '../utils/username.js';
 import { queueEmail } from './email/outbox.js';
 
 export const RESET_TTL_MINUTES = 30;
@@ -42,8 +43,17 @@ async function normalizeIdentifier(identifier) {
     return { kind: 'email', value, keyHash: sha256(`email:${value}`) };
   }
   const e164 = toE164(typed);
-  if (!e164) throw new HttpError(400, 'Enter a complete phone number', { code: 'PHONE_INVALID' });
-  return { kind: 'phone', value: e164, keyHash: sha256(`phone:${e164}`) };
+  if (e164) return { kind: 'phone', value: e164, keyHash: sha256(`phone:${e164}`) };
+  // Starts with a letter and isn't an email: a username (utils/username.js). Never advertised in
+  // messages: whoever doesn't know usernames exist only reads "email or phone".
+  if (isValidUsername(typed)) {
+    const value = normalizeUsername(typed);
+    return { kind: 'username', value, keyHash: sha256(`username:${value}`) };
+  }
+  const looksLikePhone = /^[\d\s()+.-]+$/.test(typed);
+  throw looksLikePhone
+    ? new HttpError(400, 'Enter a complete phone number', { code: 'PHONE_INVALID' })
+    : new HttpError(400, 'Enter a valid email', { code: 'EMAIL_INVALID' });
 }
 
 const emailKeyHash = (email) => sha256(`email:${String(email).toLowerCase()}`);
@@ -110,7 +120,7 @@ async function sendLink(user, keyHash, source, at) {
 export async function requestReset(identifier) {
   const { kind, value, keyHash } = await normalizeIdentifier(identifier);
   return exclusive(keyHash, async () => {
-    const user = kind === 'email' ? await UserModel.findByLoginEmail(value) : await UserModel.findByLoginPhone(value);
+    const user = await UserModel.findByIdentifier({ kind, value });
     const eligible = canReset(user);
     const userId = eligible ? user.id : null;
     await assertAllowed(keyHash, userId);

@@ -1,6 +1,7 @@
 // How values look inside an email: dates in the studio zone with "Arizona time" (Luxon), phones with
 // libphonenumber-js, links built from APP_URL. Shared by context.js (real sends) and fixtures.js.
-import { BRAND, CONTACT, PAYMENTS, SOCIAL } from '../../shared/site.js';
+import { BRAND, CONTACT, SOCIAL } from '../../shared/site.js';
+import StudioSettingsModel from '../models/studio-settings.model.js';
 import { CLIENT_ORIGIN } from '../config/main.js';
 import { formatPhone } from '../utils/phone.js';
 import { toStudio } from '../utils/date.js';
@@ -36,7 +37,8 @@ export const businessVars = () => ({
   email: CONTACT.emails?.primary ?? '',
 });
 
-export const paymentVars = () => ({ zelle: PAYMENTS.zelle ?? '', cashApp: PAYMENTS.cashApp ?? '' });
+/** Zelle / Cash App from Settings → Studio (shared/site.js as the fallback). Read on every email. */
+export const paymentVars = () => StudioSettingsModel.payments();
 
 export const footerLinks = () => ({
   instagramUrl: SOCIAL.instagram ?? '',

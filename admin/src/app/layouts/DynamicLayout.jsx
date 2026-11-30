@@ -3,6 +3,7 @@ import { lazy, useMemo } from "react";
 
 // Local Imports
 import { useThemeContext } from "app/contexts/theme/context";
+import { PushPrompt } from "components/push/PushPrompt";
 import { Loadable } from "components/shared/Loadable";
 import { SplashScreen } from "components/template/SplashScreen";
 
@@ -21,5 +22,11 @@ export function DynamicLayout() {
     [themeLayout],
   );
 
-  return <CurrentLayout />;
+  // The notifications question and listener live on every signed-in screen.
+  return (
+    <>
+      <CurrentLayout />
+      <PushPrompt />
+    </>
+  );
 }

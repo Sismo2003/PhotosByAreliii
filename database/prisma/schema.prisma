@@ -262,6 +262,9 @@ model Client {
 model User {
   id                 Int       @id @default(autoincrement())
   email              String    @unique
+  // Optional sign-in name ("alexis"): lower-case, starts with a letter, 3–30 of a-z 0-9 . _ -
+  // (Backend/utils/username.js), so it can never look like an email or a phone number.
+  username           String?   @unique @db.VarChar(30)
   // Login phone and name for users without a Client row (Areli). Clients sign in with
   // Client.phoneE164 and are named by Client.displayName.
   name               String?
@@ -279,9 +282,29 @@ model User {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
-  resetTokens PasswordResetToken[]
+  resetTokens       PasswordResetToken[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
+}
+
+// One browser / installed app that accepted notifications (docs/notificaciones.md). The push
+// service (Apple, Google, Mozilla, Microsoft) gives each one an `endpoint` and two keys.
+model PushSubscription {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint      String    @db.Text
+  endpointHash  String    @unique @db.Char(64) // SHA-256 of endpoint (too long for a unique index)
+  p256dh        String    @db.VarChar(255)
+  auth          String    @db.VarChar(255)
+  userAgent     String?   @db.VarChar(255)
+  lastSuccessAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt // renewed each time the admin opens on that device
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 model PasswordResetToken {
@@ -601,8 +624,8 @@ model StudioSettings {
   galleryExtendDays      Int            @default(30)
   freeTravelMiles        Int            @default(25)
   travelFeePerMileCents  Int            @default(100)
-  zelleHandle            String? // UNUSED — payment handles live in shared/site.js (Alexis, 2026-10-19)
-  cashAppHandle          String? // UNUSED — same
+  zelleHandle            String? // Settings → Studio; email lower-case or phone in E.164 (2026-11-30)
+  cashAppHandle          String? // Settings → Studio; "$cashtag"
   defaultDownloadMode    DownloadMode   @default(HIGH_AND_WEB)
   defaultPinRequired     Boolean        @default(true)
   defaultPrivacy         GalleryPrivacy @default(CLIENT_LOGIN)

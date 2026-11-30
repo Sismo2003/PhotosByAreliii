@@ -2,7 +2,7 @@ import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import UserModel from '../models/user.model.js';
 import { JWT_SECRET, COOKIE_NAME, NODE_ENV } from '../config/main.js';
-import { toE164 } from '../utils/phone.js';
+import { parseIdentifier } from '../utils/username.js';
 import { nowForDb } from '../utils/date.js';
 import { PASSWORD_MAX, checkPassword } from '../utils/password-rules.js';
 import { HttpError, sendError } from '../utils/http.js';
@@ -30,13 +30,9 @@ const publicUser = (user) => ({
   lastName: user.client?.lastName ?? null,
 });
 
-// `identifier` is an email or a phone number. `email` is still accepted from older callers.
-async function findUserForLogin(identifier) {
-  const value = identifier.trim();
-  if (value.includes('@')) return UserModel.findByLoginEmail(value.toLowerCase());
-  const e164 = toE164(value);
-  return e164 ? UserModel.findByLoginPhone(e164) : null;
-}
+// `identifier` is an email, a phone number or a username (utils/username.js tells them apart).
+// `email` is still accepted from older callers.
+const findUserForLogin = (identifier) => UserModel.findByIdentifier(parseIdentifier(identifier));
 
 export const login = async (req, res) => {
   try {

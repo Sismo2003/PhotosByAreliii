@@ -1,13 +1,12 @@
 // /client/payments · money per session (docs/portal-cliente-plan.md §1.3). Each booking is a progress
 // ring (paid of total, what's left in the middle); tapping it unfolds a ticket-style receipt. Payments
-// are manual — Zelle / Cash App handles come from shared/site.js; missing ones aren't shown.
+// are manual — Zelle / Cash App handles come with the API answer (Settings → Studio); missing ones aren't shown.
 // Amounts are computed by the API with the admin's own math (booking-derive), never here.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { CheckIcon, ChevronDownIcon, DocumentDuplicateIcon } from "@heroicons/react/24/outline";
 
-import { PAYMENTS } from "@shared/site";
 import { Skeleton } from "components/ui";
 import { Chip, ChipRow } from "components/Chip";
 import { ContactActions } from "components/ContactActions";
@@ -188,11 +187,11 @@ function CopyRow({ label, value }) {
   );
 }
 
-function HowToPay() {
+function HowToPay({ accounts }) {
   const { t } = useTranslation();
   const methods = [
-    PAYMENTS.zelle && { label: t("payments.method.ZELLE"), value: PAYMENTS.zelle },
-    PAYMENTS.cashApp && { label: t("payments.method.CASH_APP"), value: PAYMENTS.cashApp },
+    accounts?.zelle && { label: t("payments.method.ZELLE"), value: accounts.zelle },
+    accounts?.cashApp && { label: t("payments.method.CASH_APP"), value: accounts.cashApp },
   ].filter(Boolean);
   return (
     <section className="mt-10">
@@ -264,7 +263,7 @@ export default function Payments() {
               ))}
             </div>
           )}
-          {pending.length > 0 && <HowToPay />}
+          {pending.length > 0 && <HowToPay accounts={data?.howToPay} />}
         </>
       )}
     </div>

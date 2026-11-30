@@ -258,6 +258,8 @@ class PublicBookingModel {
         totalCents: price.totalCents,
         depositCents: price.depositCents,
         replyWithinHours: settings.replyWithinHours,
+        // For the studio's notification (controllers/public-booking.controller.js); not sent back.
+        notice: { bookingId: booking.id, name, serviceName: price.service.name, startsAt: toUtc(start) },
       };
     });
   }

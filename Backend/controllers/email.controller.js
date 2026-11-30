@@ -142,7 +142,7 @@ export const testAll = handle(async (req) => {
     const t = await templates.getTemplate(key, locale);
     await queueEmail(null, key, {
       to, locale, isTest: true, sendAfter: start.plus({ seconds: i * 5 }).toJSDate(),
-      data: { testContent: t.published ?? t.content, sample: sampleData(key, locale) },
+      data: { testContent: t.published ?? t.content, sample: await sampleData(key, locale) },
     });
   }
   setImmediate(tick);

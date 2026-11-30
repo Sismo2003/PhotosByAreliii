@@ -117,6 +117,7 @@ La lógica exacta está en la §5.3.
 | Campo | Tipo | Origen | Notas |
 |---|---|---|---|
 | email | String unique | Login | Igual a `Client.email` para los clientes. Mantenerlos sincronizados al editar. |
+| username | String? unique | Login | Tercera forma de entrar (2026-11-30), además de correo y teléfono. Minúsculas, 3–30 de `a-z 0-9 . _ -`, empieza con letra (`Backend/utils/username.js`), así nunca se confunde con un correo o un teléfono. Por ahora solo lo pone el seed (`SEED_ADMIN_USERNAME`). |
 | passwordHash | String | Login | argon2 (ya está en el backend) |
 | role | ADMIN \| CLIENT | Login ("One login for clients and for Areli", redirige por rol) | |
 | clientId | Int? unique | — | Nulo para ADMIN |
@@ -396,7 +397,7 @@ Todo lo que el diseño muestra entre corchetes y que usa la lógica:
 - **Reservas:** depósito **50%** del total, no reembolsable; plazo del depósito [48 h] (no está en el PDF, confirmar); aviso de cancelación 48 h; tolerancia de retraso 30 min; respuesta en [24 h].
 - **Galerías:** entrega en 2 semanas (14 días); duración 90 días; aviso 7 días antes; extensión de 30 días.
 - **Traslado:** 25 millas incluidas; $1 por milla adicional.
-- **Pagos:** usuarios de Zelle y Cash App (se muestran en el email de confirmación).
+- **Pagos:** usuarios de Zelle y Cash App (se muestran en los emails del depósito y en Payments del portal). Se editan en Settings → Studio desde 2026-11-30; `shared/site.js` `PAYMENTS` queda solo como respaldo.
 - **Valores por defecto de una galería nueva** (GalleryCreate: "Your default settings will be used"): descargas high-res, PIN activado, login del cliente, favoritos con límite de 20, sin marca de agua, sin compartir.
 - **Política:** el texto de la política de reserva y su versión.
 

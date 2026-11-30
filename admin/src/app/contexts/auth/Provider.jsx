@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 // Local Imports
 import axios, { setUnauthorizedHandler } from "utils/axios";
 import { clearMailCache } from "utils/mailCache";
+import { detachPush } from "utils/push";
 import { LOGIN_URL } from "constants/app.constant";
 import { AuthContext } from "./context";
 
@@ -71,6 +72,8 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     clearMailCache(); // the mailbox stays on this device only while signed in
+    // Signed out = no more notifications here. It never holds up the sign out for long.
+    await Promise.race([detachPush().catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
     await axios.post("/auth/logout").catch(() => {});
     dispatch({ type: "LOGOUT" });
     window.location.replace(LOGIN_URL);

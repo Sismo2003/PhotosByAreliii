@@ -59,5 +59,5 @@ export const listBookings = ({ cursor } = {}) => axios.get("/client/bookings", {
 /** "Add to calendar": a same-origin .ics the browser opens itself (iOS hands it to Calendar). */
 export const calendarUrl = (code) => `/api/client/bookings/${encodeURIComponent(code)}/calendar.ics`;
 
-/** { bookings: [{ …booking, money, receipt }] } */
+/** { howToPay: { zelle, cashApp }, bookings: [{ …booking, money, receipt }] } */
 export const listPayments = () => axios.get("/client/payments");

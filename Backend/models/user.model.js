@@ -14,6 +14,18 @@ class UserModel {
     return prisma.user.findUnique({ where: { email }, include: { client: true } });
   }
 
+  static async findByUsername(username) {
+    return prisma.user.findUnique({ where: { username }, include: { client: true } });
+  }
+
+  /** `id` = { kind: 'email' | 'phone' | 'username', value } from utils/username.js parseIdentifier. */
+  static async findByIdentifier(id) {
+    if (!id) return null;
+    if (id.kind === 'email') return UserModel.findByLoginEmail(id.value);
+    if (id.kind === 'phone') return UserModel.findByLoginPhone(id.value);
+    return UserModel.findByUsername(id.value);
+  }
+
   static async findByLoginPhone(phoneE164) {
     return prisma.user.findFirst({
       where: { OR: [{ phoneE164 }, { client: { phoneE164 } }] },

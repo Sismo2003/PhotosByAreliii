@@ -1,4 +1,5 @@
 import PublicBookingModel from '../models/public-booking.model.js';
+import { notifyNewRequest } from '../services/push/notifications.js';
 import { sendError } from '../utils/http.js';
 
 const send = (res, status, data, message) => res.status(status).json({ message, data, error: false });
@@ -27,7 +28,10 @@ export const getAvailability = async (req, res) => {
 // POST /api/public/bookings
 export const createRequest = async (req, res) => {
   try {
-    return send(res, 201, await PublicBookingModel.create(req.valid.body), 'Request sent');
+    const { notice, ...request } = await PublicBookingModel.create(req.valid.body);
+    // After the transaction: the request is saved. Not awaited — the visitor doesn't wait for it.
+    notifyNewRequest(notice);
+    return send(res, 201, request, 'Request sent');
   } catch (error) {
     return sendError(res, error, 'Failed to send the request');
   }

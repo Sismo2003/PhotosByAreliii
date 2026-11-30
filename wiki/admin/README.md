@@ -66,3 +66,7 @@ template Tailux y re-tematizada con el sistema de diseño de [[diseno-ui]].
 - **Clients** completo (lista, perfil `/clients/:id`, alta, soft delete): ver [[2026-10-04-clients]] y `docs/api-clients.md`. El login del cliente no existe aún: `docs/clients-page-integraciones.md`.
 - **Galleries** completo en el admin y la API (lista, crear, editor con fotos/portada/ajustes/actividad, entrega, almacenamiento): ver [[2026-10-04-galleries]] y `docs/api-galleries.md`. Lo pendiente: `docs/galleries-pendientes.md`. Resumen de la sesión: [[2026-10-04-sesion-clients-galleries]].
 - [[2026-10-05-overview]] — Overview: agenda, gráfica de requests, dona de almacenamiento por galería, widget de visitas (Cloudflare, sin conectar)
+- [[2026-11-30-settings-studio]] — Settings → Studio: Zelle/Cash App en StudioSettings (correo del depósito + portal) y plazos del depósito
+- [[2026-11-30-login-con-usuario]] — login con usuario, correo o teléfono; User.username único; admin de desarrollo con alexis@nimbuscloud.mx
+- [[2026-11-30-mail-auto-refresco]] — Mail se actualiza solo: refresco cada 20 s y al volver a la pestaña; NOOP antes de listar
+- [[2026-11-30-notificaciones-push]] — notificaciones push de correo nuevo y solicitudes; ventana de permiso y Settings → Notifications

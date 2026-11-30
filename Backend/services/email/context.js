@@ -86,7 +86,7 @@ export async function buildContext(row) {
         ? clientVars({ firstName: b.contactFirstName, displayName: [b.contactFirstName, b.contactLastName].filter(Boolean).join(' ') })
         : clientVars(b.client);
     data.booking = bookingVars(b, locale, extra);
-    data.payment = paymentVars();
+    data.payment = await paymentVars();
     if (entry.vars.includes('review')) {
       const settings = await EmailModel.studioSettings();
       data.review = { url: settings?.reviewUrl ?? '' };

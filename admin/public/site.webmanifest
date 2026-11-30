@@ -2,7 +2,7 @@
   "name": "Studio · Photos By Areliii",
   "short_name": "Studio",
   "start_url": "/admin/",
-  "scope": "/admin/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",

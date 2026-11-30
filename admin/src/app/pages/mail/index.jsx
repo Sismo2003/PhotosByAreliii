@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { Page } from "components/shared/Page";
+import { useAutoRefresh } from "hooks/useAutoRefresh";
 import { getFolders, getMessage, listMessages, mailAction } from "services/mail";
 import {
   cacheFolders,
@@ -50,7 +51,7 @@ const PATCH = {
   star: { flagged: true },
   unstar: { flagged: false },
 };
-const POLL_MS = 60_000;
+const POLL_MS = 20_000;
 const FRESH_MS = 1200; // how long a newly arrived row keeps its "just arrived" animation class
 
 /** The list after an action, before Hostinger answers. */
@@ -136,15 +137,11 @@ export default function Mail() {
     loadList();
   }, [loadList, folder, page, q]);
 
-  // New mail shows up on its own, like Gmail: refresh the list and counts every minute.
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      loadFolders();
-      if (!uid) loadList();
-    }, POLL_MS);
-    return () => clearInterval(id);
-  }, [loadFolders, loadList, uid]);
+  // New mail shows up on its own, like Gmail: list and counts refresh while the tab is on screen.
+  useAutoRefresh(() => {
+    loadFolders();
+    if (!uid) loadList();
+  }, POLL_MS);
 
   /** Marks rows read in the screen and the cache (opening a message reads it, like Gmail). */
   const markReadLocally = useCallback(

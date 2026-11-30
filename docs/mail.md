@@ -26,9 +26,12 @@ Extra de la plataforma: si el remitente es un `Client` (por email) sale "· Clie
 ## Aviso de correo nuevo
 
 - Sidebar: número de no leídos junto a **Mail** (`GET /api/admin/summary` → `unreadMail`, IMAP
-  `STATUS INBOX (UNSEEN)`, en caché 30 s). Se actualiza cada minuto y al cambiar de página.
+  `STATUS INBOX (UNSEEN)`, en caché 30 s). Se actualiza cada minuto, al cambiar de página y al
+  volver a la pestaña.
 - Si el número sube y Areli no está en Mail: toast "You have new mail" con botón **View**.
-- En Mail, la lista y las carpetas se refrescan solas cada minuto; la pestaña dice "Inbox (3)".
+- En Mail, la lista y las carpetas se refrescan solas cada 20 s mientras la pestaña está a la
+  vista, y de inmediato al volver a ella (`hooks/useAutoRefresh.js`); la pestaña dice "Inbox (3)".
+  El servidor manda `NOOP` antes de listar, para que el conteo incluya lo recién llegado.
 
 ## Caché (que se sienta instantáneo)
 
@@ -47,7 +50,8 @@ Sin Redis: dos cachés simples.
   carpeta + UIDVALIDITY + UID). Un correo no cambia, así que no hay que invalidarlo. Se pierde al
   reiniciar, y no pasa nada.
 
-Para después: IMAP IDLE (Hostinger avisa al instante cuando llega correo) y empujarlo al navegador.
+Correo nuevo con el admin cerrado: notificación push (`docs/notificaciones.md`), con su propia
+conexión IMAP IDLE.
 
 ## API (`/api/admin/mail`, `requireAdmin`)
 

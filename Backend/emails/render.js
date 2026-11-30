@@ -89,7 +89,7 @@ export async function validateForPublish(key, content, locale) {
   if (problems.length) return { ok: false, problems };
   try {
     const compiled = await compile(content, locale);
-    await fill({ html: compiled.html, subject: content.subject }, sampleData(key, locale), { strict: true });
+    await fill({ html: compiled.html, subject: content.subject }, await sampleData(key, locale), { strict: true });
     return { ok: true, compiled };
   } catch (error) {
     return { ok: false, problems: [error.message] };

@@ -44,7 +44,7 @@ const DEV_MAILBOX = {
 };
 
 /** IMAP options from Settings → Email (same login as SMTP unless set apart), or null. */
-function connectionOptions() {
+export function connectionOptions() {
   if (USES_MAILPIT) {
     return { host: DEV_MAILBOX.host, port: DEV_MAILBOX.port, secure: false, doSTARTTLS: false, auth: { user: DEV_MAILBOX.user, pass: 'dev' } };
   }
@@ -218,7 +218,7 @@ export async function inboxUnread() {
   }
   return unreadCache.value;
 }
-const forgetUnread = () => {
+export const forgetUnread = () => {
   unreadCache = null;
 };
 
@@ -294,7 +294,10 @@ export async function listMessages({ folder = 'inbox', page = 1, q }) {
       total = uids.length;
       range = uids.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     } else {
-      // Sequence numbers grow with arrival: the newest are at the end.
+      // The connection stays open, so the count can lag until the server is asked: NOOP brings
+      // in mail that arrived since the last command. Sequence numbers grow with arrival: the
+      // newest are at the end.
+      await c.noop();
       total = c.mailbox.exists;
       const hi = total - (page - 1) * PAGE_SIZE;
       const lo = Math.max(1, hi - PAGE_SIZE + 1);

@@ -18,7 +18,7 @@ import { Logo } from "components/Logo";
 import { useDocumentTitle } from "hooks/useDocumentTitle";
 import { REDIRECT_URL_KEY, SITE_URL } from "constants/app.constant";
 import { isValidPhone } from "utils/phone";
-import { formatIdentifierInput, identifierKind } from "utils/identifier";
+import { formatIdentifierInput, identifierKind, isValidUsername } from "utils/identifier";
 
 const isEmail = (value) => Yup.string().email().isValidSync(value);
 
@@ -29,9 +29,12 @@ const makeSchema = (t) =>
       .required(t("signIn.errors.identifierRequired"))
       // One message per kind: the field already knows which one they're typing.
       .test("email-or-phone", function check(value = "") {
-        if (identifierKind(value) === "phone") {
+        const kind = identifierKind(value);
+        if (kind === "phone") {
           return isValidPhone(value) || this.createError({ message: t("signIn.errors.phoneInvalid") });
         }
+        // Usernames are for the studio only and never advertised: a bad one gets the email message.
+        if (kind === "username" && isValidUsername(value)) return true;
         return isEmail(value) || this.createError({ message: t("signIn.errors.emailInvalid") });
       }),
     password: Yup.string().required(t("signIn.errors.passwordRequired")),
@@ -67,7 +70,7 @@ export default function SignIn() {
     setValue("identifier", next, { shouldValidate: isSubmitted, shouldDirty: true });
   };
   const kind = identifierKind(watch("identifier"));
-  const KindIcon = kind === "phone" ? DevicePhoneMobileIcon : kind === "email" ? EnvelopeIcon : null;
+  const KindIcon = { phone: DevicePhoneMobileIcon, email: EnvelopeIcon }[kind] ?? null; // no hint for a username
 
   // Messages follow the language switch.
   useEffect(() => {
