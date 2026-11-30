@@ -90,6 +90,17 @@ export const photo = (key: string, gray = false): Photo => {
 /** Home hero: two portraits, the second one offset and in black and white (Main.dc.html). */
 export const HERO = [photo("birthday-red-dress-sunset"), photo("couples-superstition-sunset", true)];
 
+/** Phones/tablets hero: the film strip that rolls under the headline (LandingHero B). The sources are
+ *  already black and white where they say -bw. */
+export const HERO_REEL = [
+  photo("graduation-cap-golden-hour"),
+  photo("family-walk-bw"),
+  photo("maternity-superstition-couple"),
+  photo("graduation-saguaro-bw"),
+  photo("family-mom-baby-pink"),
+  photo("couples-saguaro"),
+];
+
 /** Image for social previews (cropped to 1200×630 at build time). */
 export const OG_PHOTO = photo("family-superstition-mountains");
 

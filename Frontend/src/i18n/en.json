@@ -81,7 +81,9 @@
     "filterAll": "All",
     "filters": "Filter the portfolio",
     "servicesTitle": "Services",
-    "heroNote": "Sessions <em>from</em> {from} · a {deposit}% deposit holds your date.",
+    "heroTitle": "Remember exactly how it <em>felt</em>.",
+    "heroReel": "The cap and gown. The first bump. The kids, <em>before they grow</em>.",
+    "heroMeta": "Portraits in {region} · sessions <em>from</em> {from}",
     "momentsLeadTouch": "A few favorite frames — <em>swipe</em> to flip through them."
   },
   "categories": {

@@ -81,7 +81,9 @@
     "filterAll": "Todo",
     "filters": "Filtrar el portafolio",
     "servicesTitle": "Servicios",
-    "heroNote": "Sesiones <em>desde</em> {from} · un depósito del {deposit}% aparta tu fecha.",
+    "heroTitle": "Recuerda exactamente cómo se <em>sintió</em>.",
+    "heroReel": "La toga y el birrete. La primera pancita. Los niños, <em>antes de que crezcan</em>.",
+    "heroMeta": "Retratos en {region} · sesiones <em>desde</em> {from}",
     "momentsLeadTouch": "Algunas de mis fotos favoritas: <em>desliza</em> a los lados para verlas."
   },
   "categories": {
