@@ -104,9 +104,14 @@ Backend/uploads/
 # The app's own logo (shared/brand.js) must be tracked: CI builds need it.
 !shared/brand/*.png
 *.zip
-# …except the app favicons
-!admin/public/favicon.png
-!client/public/favicon.png
+# …except the app icons (source set in shared/brand/icons/, copied by shared/brand/sync-icons.mjs)
+!shared/brand/icons/*.png
+!Frontend/public/apple-touch-icon.png
+!Frontend/public/icon-*.png
+!admin/public/apple-touch-icon.png
+!admin/public/icon-*.png
+!client/public/apple-touch-icon.png
+!client/public/icon-*.png
 # …and the sign-in background: published on purpose, GPS/camera data stripped, copyright embedded
 # (docs/derechos-imagenes.md). Any other photo stays out.
 !client/public/login.jpg

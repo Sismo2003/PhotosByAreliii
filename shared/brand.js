@@ -5,6 +5,10 @@
 // Tracked in git on purpose (unlike shared/site.js): it holds no private data, and CI builds work
 // without the SITE_JS_B64 secret being re-encoded.
 
+// The app icon (browser tab + home screen) is the logo's own script "P", white on `ink` (#151515),
+// square corners. Source set in shared/brand/icons/; `node shared/brand/sync-icons.mjs` copies it
+// into Frontend/, admin/ and client/ public/.
+
 export const LOGO = {
   // Dark ink, for light backgrounds (the default theme and the landing).
   onLight: "brand/logo-on-light.png",
