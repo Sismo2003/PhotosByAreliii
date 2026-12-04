@@ -46,6 +46,9 @@ export default function SignIn() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get(REDIRECT_URL_KEY);
+  // ?login_hint=… (the OpenID name for it): who is signing in, already known — the admin sends it
+  // after a password change so only the new password is left to type.
+  const hint = useMemo(() => formatIdentifierInput((params.get("login_hint") ?? "").trim().slice(0, 254), ""), [params]);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -57,12 +60,13 @@ export default function SignIn() {
     handleSubmit,
     trigger,
     setValue,
+    setFocus,
     watch,
     formState: { errors, isSubmitted },
-  } = useForm({ resolver: yupResolver(schema), defaultValues: { identifier: "", password: "" } });
+  } = useForm({ resolver: yupResolver(schema), defaultValues: { identifier: hint, password: "" } });
 
   // Phone → formatted as they type (libphonenumber-js); email → left as typed, without spaces.
-  const previousIdentifier = useRef("");
+  const previousIdentifier = useRef(hint);
   const identifierField = register("identifier"); // its onChange is replaced below
   const onIdentifierChange = (e) => {
     const next = formatIdentifierInput(e.target.value, previousIdentifier.current);
@@ -71,6 +75,11 @@ export default function SignIn() {
   };
   const kind = identifierKind(watch("identifier"));
   const KindIcon = { phone: DevicePhoneMobileIcon, email: EnvelopeIcon }[kind] ?? null; // no hint for a username
+
+  // The identifier came filled in: straight to the password.
+  useEffect(() => {
+    if (hint && status !== "loading") setFocus("password");
+  }, [hint, status, setFocus]);
 
   // Messages follow the language switch.
   useEffect(() => {
@@ -161,6 +170,11 @@ export default function SignIn() {
             {message && (
               <p role="alert" className="text-small text-alert">
                 {message}
+              </p>
+            )}
+            {!message && params.get("password") === "updated" && (
+              <p role="status" className="text-small text-ink">
+                {t("signIn.passwordUpdated")}
               </p>
             )}
 

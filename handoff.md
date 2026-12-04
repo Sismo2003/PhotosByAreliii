@@ -14,6 +14,8 @@
 4. Detalle y razones de cada decisión: vault `wiki/` (abrir `wiki/README.md`), temas
    `diseno-ui`, `base-de-datos`, `infraestructura`, `correos` y `admin`.
 
+> **2026-12-03 (Settings → Users):** admins con invitación por correo (72 h, `/client/reset-password`), soft delete, bitácora en modal y en línea/ausente/desconectado por SSE. `docs/api-users.md`, `docs/presencia.md`, [[2026-12-03-settings-users-presencia]]. Sin ver en el navegador.
+>
 > Última nota: 2026-10-03 — dev seed (`database/seeds/dev-seed.js`) con 45 bookings (40
 > pasados, 5 futuros) y datos en todas las tablas dev. Ver [[admin]] ·
 > [[2026-10-03-admin-bookings-details-fixes]] para los arreglos de Bookings (Detail Changes,

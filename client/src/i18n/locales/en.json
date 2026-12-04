@@ -32,7 +32,8 @@
       "sessionEnded": "Your session ended. Sign in again.",
       "phoneInvalid": "Enter a complete phone number, like (480) 555-0123.",
       "emailInvalid": "Enter a valid email, like you@email.com."
-    }
+    },
+    "passwordUpdated": "Password saved. Sign in with your new password."
   },
   "password": {
     "title": "Choose your password",
@@ -327,5 +328,14 @@
     "copy": "Copy",
     "copied": "Copied",
     "copyLabel": "Copy {{what}}"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "subtitle": "You’ll sign in with it from now on.",
+    "inviteTitle": "Welcome, {{name}}",
+    "inviteSubtitle": "Choose your password to start. You’ll sign in with your email and this password.",
+    "invalidTitle": "This link doesn’t work anymore",
+    "invalidText": "It expired or was already used. Ask for a new one from the sign-in page, or ask whoever invited you to send it again.",
+    "toSignIn": "Go to sign in"
   }
 }

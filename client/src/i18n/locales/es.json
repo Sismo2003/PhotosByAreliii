@@ -32,7 +32,8 @@
       "sessionEnded": "Tu sesión terminó. Vuelve a iniciar sesión.",
       "phoneInvalid": "Escribe un teléfono completo, como (480) 555-0123.",
       "emailInvalid": "Escribe un correo válido, como tu@correo.com."
-    }
+    },
+    "passwordUpdated": "Contraseña guardada. Inicia sesión con tu contraseña nueva."
   },
   "password": {
     "title": "Elige tu contraseña",
@@ -327,5 +328,14 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "copyLabel": "Copiar {{what}}"
+  },
+  "reset": {
+    "title": "Elige una contraseña nueva",
+    "subtitle": "Iniciarás sesión con ella de ahora en adelante.",
+    "inviteTitle": "Hola, {{name}}",
+    "inviteSubtitle": "Elige tu contraseña para empezar. Entrarás con tu correo y esta contraseña.",
+    "invalidTitle": "Este enlace ya no funciona",
+    "invalidText": "Expiró o ya se usó. Pide uno nuevo desde la página de inicio de sesión, o pide a quien te invitó que lo envíe otra vez.",
+    "toSignIn": "Ir a iniciar sesión"
   }
 }

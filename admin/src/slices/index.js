@@ -6,3 +6,4 @@ export * from "./clients";
 export * from "./galleries";
 export * from "./services";
 export * from "./email";
+export * from "./users";

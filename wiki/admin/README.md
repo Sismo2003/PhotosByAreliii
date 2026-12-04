@@ -70,3 +70,4 @@ template Tailux y re-tematizada con el sistema de diseño de [[diseno-ui]].
 - [[2026-11-30-login-con-usuario]] — login con usuario, correo o teléfono; User.username único; admin de desarrollo con alexis@nimbuscloud.mx
 - [[2026-11-30-mail-auto-refresco]] — Mail se actualiza solo: refresco cada 20 s y al volver a la pestaña; NOOP antes de listar
 - [[2026-11-30-notificaciones-push]] — notificaciones push de correo nuevo y solicitudes; ventana de permiso y Settings → Notifications
+- [[2026-12-03-settings-users-presencia]] — Settings → Users: admins, invitación por correo, desactivar (soft delete), bitácora en modal y en línea/ausente por SSE

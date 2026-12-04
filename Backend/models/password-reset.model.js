@@ -41,7 +41,7 @@ class PasswordResetModel {
    * A new link replaces every earlier one: unused tokens are deleted and the reset emails still
    * waiting in the outbox are cancelled (their link would no longer work).
    */
-  static async replaceToken(tx, userId, tokenHash, expiresAt) {
+  static async replaceToken(tx, userId, tokenHash, expiresAt, purpose = 'RESET') {
     const earlier = await tx.passwordResetRequest.findMany({ where: { userId, outboxId: { not: null } }, select: { outboxId: true } });
     const ids = earlier.map((r) => r.outboxId);
     if (ids.length) {
@@ -51,7 +51,7 @@ class PasswordResetModel {
       });
     }
     await tx.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
-    return tx.passwordResetToken.create({ data: { userId, tokenHash, expiresAt } });
+    return tx.passwordResetToken.create({ data: { userId, tokenHash, expiresAt, purpose } });
   }
 
   /** A token that can still be used, with its account. */
@@ -93,6 +93,24 @@ class PasswordResetModel {
       select: { status: true, sentAt: true, lastError: true, bouncedAt: true },
     });
     return { ...request, email };
+  }
+
+  /** An invite still waiting to be used (Settings → Users → "Invite pending"). */
+  static async pendingInvite(userId, now) {
+    return prisma.passwordResetToken.findFirst({ where: { userId, purpose: 'INVITE', usedAt: null, expiresAt: { gt: now } }, select: { expiresAt: true } });
+  }
+
+  /** Deactivating an admin: unused links stop working and their emails still waiting are cancelled. */
+  static async revokeLinks(tx, userId) {
+    const earlier = await tx.passwordResetRequest.findMany({ where: { userId, outboxId: { not: null } }, select: { outboxId: true } });
+    const ids = earlier.map((r) => r.outboxId);
+    if (ids.length) {
+      await tx.emailOutbox.updateMany({
+        where: { id: { in: ids }, status: 'PENDING' },
+        data: { status: 'CANCELLED', skipReason: 'The account was deactivated', secretsEnc: null },
+      });
+    }
+    await tx.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
   }
 
   static async userForAdmin(clientId) {

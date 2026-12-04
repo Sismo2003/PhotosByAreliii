@@ -8,6 +8,7 @@ import { PASSWORD_MAX, checkPassword } from '../utils/password-rules.js';
 import { HttpError, sendError } from '../utils/http.js';
 import { queueEmail } from '../services/email/outbox.js';
 import { checkResetToken, requestReset, resetPassword } from '../services/password-reset.js';
+import { logAdminEventSafe, requestOrigin } from '../services/activity.js';
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -43,8 +44,8 @@ export const login = async (req, res) => {
     }
 
     const user = await findUserForLogin(identifier);
-    // A soft-deleted client is fully deactivated: same answer as an unknown account.
-    if (!user || user.client?.deletedAt) {
+    // A soft-deleted client or a deactivated admin: same answer as an unknown account.
+    if (!user || user.deletedAt || user.client?.deletedAt) {
       return res.status(401).json({ error_message: 'Invalid credentials', message: 'Unauthorized', error: true });
     }
 
@@ -55,6 +56,7 @@ export const login = async (req, res) => {
 
     res.cookie(COOKIE_NAME, signSession(user), COOKIE_OPTIONS);
     await UserModel.touchLastLogin(user.id, nowForDb());
+    if (user.role === 'ADMIN') logAdminEventSafe(user.id, 'auth.signed_in', 'Signed in', requestOrigin(req));
 
     res.status(200).json({ message: 'Login successful', data: publicUser(user), error: false });
   } catch (error) {
@@ -62,7 +64,9 @@ export const login = async (req, res) => {
   }
 };
 
-export const logout = async (_req, res) => {
+// Runs after optionalAuth: an admin's sign-out goes to their activity log.
+export const logout = async (req, res) => {
+  if (req.user?.role === 'ADMIN') logAdminEventSafe(req.user.id, 'auth.signed_out', 'Signed out', requestOrigin(req));
   res.clearCookie(COOKIE_NAME, COOKIE_OPTIONS);
   res.status(200).json({ message: 'Logged out', data: null, error: false });
 };
@@ -86,11 +90,12 @@ export const me = async (req, res) => {
   }
 };
 
-// POST /api/auth/change-password { currentPassword?, newPassword } — clients only.
+// POST /api/auth/change-password { currentPassword?, newPassword } — clients and admins.
 // A client signs in with a password we generated (`mustChangePassword`) and is made to choose
 // their own here. That first time `currentPassword` is not asked: they just proved it at sign-in
 // (/client/welcome only shows "new" + "repeat"). Any later change requires it.
-// Admins don't use this yet (they will get a modal in the admin panel).
+// Admins use it from Settings → Users → their own row; the admin then signs them out and sends them
+// to /login with their email filled in.
 // Wrong current password answers 400, never 401: a 401 means "session over" to the apps.
 export const changePassword = async (req, res) => {
   try {
@@ -100,14 +105,16 @@ export const changePassword = async (req, res) => {
 
     const user = await UserModel.findById(req.user.id);
     if (!user) throw new HttpError(404, 'User not found');
-    if (user.role !== 'CLIENT') throw new HttpError(403, 'This is only for client accounts');
+    const isAdmin = user.role === 'ADMIN';
+    if (!isAdmin && user.role !== 'CLIENT') throw new HttpError(403, 'This account can’t change its password here');
 
     const first = user.mustChangePassword;
     if (!first && (typeof currentPassword !== 'string' || !currentPassword)) {
       throw new HttpError(400, 'Current and new password are required');
     }
 
-    const checks = checkPassword(newPassword, user.client ?? {});
+    // The "no name in the password" rule: a client's registered name; an admin's User.name.
+    const checks = checkPassword(newPassword, isAdmin ? { displayName: user.name } : user.client ?? {});
     if (!checks.length) throw new HttpError(400, 'The password must have more than 8 characters', { code: 'PASSWORD_RULES', checks });
     if (!checks.uppercase) throw new HttpError(400, 'The password needs at least 1 uppercase letter', { code: 'PASSWORD_RULES', checks });
     if (!checks.number) throw new HttpError(400, 'The password needs at least 1 number', { code: 'PASSWORD_RULES', checks });
@@ -135,7 +142,9 @@ export const changePassword = async (req, res) => {
     } else {
       await UserModel.setPassword(user.id, hash, changedAt);
       // Security notice (docs/correos.md #15); a failure to queue must not undo the change.
-      if (user.clientId) await queueEmail(null, 'account.password_changed', { clientId: user.clientId }).catch((e) => console.error('[email]', e));
+      const notice = isAdmin ? { to: user.email, toName: user.name, locale: 'en' } : user.clientId ? { clientId: user.clientId } : null;
+      if (notice) await queueEmail(null, 'account.password_changed', notice).catch((e) => console.error('[email]', e));
+      if (isAdmin) logAdminEventSafe(user.id, 'auth.password_changed', 'Changed their password', requestOrigin(req));
     }
 
     // Every other session (a stolen cookie, another device) dies here; this one gets a fresh token.

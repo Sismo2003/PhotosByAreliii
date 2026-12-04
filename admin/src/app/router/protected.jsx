@@ -50,6 +50,7 @@ const protectedRoutes = {
             { path: "hours", lazy: page(() => import("app/pages/settings/BusinessHours")) },
             { path: "email", lazy: page(() => import("app/pages/settings/Email")) },
             { path: "notifications", lazy: page(() => import("app/pages/settings/Notifications")) },
+            { path: "users", lazy: page(() => import("app/pages/settings/users/index.jsx")) },
             {
               path: "email-templates",
               lazy: page(() => import("app/pages/settings/EmailTemplates")),

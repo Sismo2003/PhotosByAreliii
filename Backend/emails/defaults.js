@@ -200,6 +200,16 @@ const en = {
       note('Wasn’t expecting this? Reply to this email or text {{ business.phone }}.'),
     ],
   },
+  'account.team_invite': {
+    subject: 'You’re invited to {{ business.name }}',
+    preheader: 'Choose your password to start. The link is valid for {{ invite.expiresIn }}.',
+    blocks: [
+      h('Welcome, {{ invite.name }}!'),
+      p('{{ invite.invitedBy }} added you to the {{ business.name }} admin. Choose your password to start; the link is valid for {{ invite.expiresIn }}.'),
+      btn('Choose my password', '{{ invite.url }}'),
+      note('Weren’t expecting this? You can ignore this email.'),
+    ],
+  },
   'admin.new_request': {
     subject: 'New request: {{ client.displayName }} · {{ booking.date }}',
     preheader: '',
@@ -416,6 +426,16 @@ const es = {
       h('Tu correo de acceso cambió.'),
       p('El correo con el que entras cambió de {{ change.oldEmail }} a {{ change.newEmail }}.'),
       note('¿No lo esperabas? Responde a este correo o escríbeme al {{ business.phone }}.'),
+    ],
+  },
+  'account.team_invite': {
+    subject: 'Te invitaron a {{ business.name }}',
+    preheader: 'Elige tu contraseña para empezar. El enlace vale por {{ invite.expiresIn }}.',
+    blocks: [
+      h('¡Hola, {{ invite.name }}!'),
+      p('{{ invite.invitedBy }} te agregó al panel de {{ business.name }}. Elige tu contraseña para empezar; el enlace vale por {{ invite.expiresIn }}.'),
+      btn('Elegir mi contraseña', '{{ invite.url }}'),
+      note('¿No lo esperabas? Puedes ignorar este correo.'),
     ],
   },
 };

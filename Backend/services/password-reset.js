@@ -18,8 +18,10 @@ import { PASSWORD_MAX, checkPassword } from '../utils/password-rules.js';
 import { toE164 } from '../utils/phone.js';
 import { normalizeUsername, isValidUsername } from '../utils/username.js';
 import { queueEmail } from './email/outbox.js';
+import { logAdminEvent } from './activity.js';
 
 export const RESET_TTL_MINUTES = 30;
+export const INVITE_TTL_MINUTES = 72 * 60; // a new admin's "choose your password" link: 3 days
 export const COOLDOWN_MINUTES = 5;
 export const DAILY_MAX = 5;
 const DAILY_HOURS = 24;
@@ -96,10 +98,11 @@ async function answer(keyHash, userId, at) {
   return { retryAt: at.plus({ minutes: COOLDOWN_MINUTES }).toISO(), remaining: Math.max(0, DAILY_MAX - used) };
 }
 
-const canReset = (user) => Boolean(user) && (user.role === 'ADMIN' || (user.role === 'CLIENT' && user.client && !user.client.deletedAt));
+const canReset = (user) =>
+  Boolean(user) && ((user.role === 'ADMIN' && !user.deletedAt) || (user.role === 'CLIENT' && user.client && !user.client.deletedAt));
 
-/** New token + email, replacing earlier links, and the request row — one transaction. */
-async function sendLink(user, keyHash, source, at) {
+/** New token + email, replacing earlier links, and the request row — one transaction. `alsoInTx` adds to it. */
+async function sendLink(user, keyHash, source, at, alsoInTx) {
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAt = at.plus({ minutes: RESET_TTL_MINUTES }).toJSDate();
   const isAdmin = user.role === 'ADMIN';
@@ -111,8 +114,10 @@ async function sendLink(user, keyHash, source, at) {
       // The link is a secret: encrypted with the row and erased once sent. The fragment (#t=) never
       // reaches nginx or any log.
       secrets: { resetUrl: `${appUrls().client}/reset-password#t=${token}` },
+      data: { reset: { minutes: RESET_TTL_MINUTES } },
     });
     await PasswordResetModel.recordRequest(tx, { keyHash, userId: user.id, outboxId: outbox?.id ?? null, source, createdAt: at.toJSDate() });
+    if (alsoInTx) await alsoInTx(tx);
   });
 }
 
@@ -167,6 +172,68 @@ export async function resetStatus(clientId) {
   };
 }
 
+// ─── New admins (Settings → Users) ──────────────────────────────────
+// The account is created with a password nobody knows; this link (72 h, one use) lets them choose it.
+// It is the same token table and page as "Forgot password" (purpose INVITE), so a link sent again
+// replaces the previous one, and "Resend" waits the same 5 minutes.
+
+/** Queues the invite inside `tx` (the transaction that created the account, or its own). */
+async function queueInvite(tx, user, invitedBy, at) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  await PasswordResetModel.replaceToken(tx, user.id, sha256(token), at.plus({ minutes: INVITE_TTL_MINUTES }).toJSDate(), 'INVITE');
+  const outbox = await queueEmail(tx, 'account.team_invite', {
+    to: user.email,
+    toName: user.name,
+    locale: 'en',
+    secrets: { inviteUrl: `${appUrls().client}/reset-password#t=${token}` },
+    data: { invite: { name: user.name ?? '', invitedBy: invitedBy?.name ?? '', minutes: INVITE_TTL_MINUTES } },
+  });
+  await PasswordResetModel.recordRequest(tx, { keyHash: emailKeyHash(user.email), userId: user.id, outboxId: outbox?.id ?? null, source: 'ADMIN', createdAt: at.toJSDate() });
+}
+
+/** Right after creating the account, in the same transaction. */
+export const sendInviteInTx = (tx, user, invitedBy) => queueInvite(tx, user, invitedBy, now());
+
+/** "Resend invite": only while they haven't chosen a password; same 5-minute wait as resets. */
+export async function resendInvite(user, invitedBy) {
+  if (user.passwordChangedAt) throw new HttpError(409, 'They already chose their password', { code: 'INVITE_USED' });
+  if (user.deletedAt) throw new HttpError(409, 'Reactivate the account first', { code: 'DEACTIVATED' });
+  const keyHash = emailKeyHash(user.email);
+  return exclusive(keyHash, async () => {
+    await assertAllowed(keyHash, user.id, { countDaily: false });
+    const at = now();
+    await PasswordResetModel.transaction(async (tx) => {
+      await queueInvite(tx, user, invitedBy, at);
+      await logAdminEvent(tx, invitedBy.id, 'user.invite_sent', `Sent the invite again to ${user.name ?? user.email}`, { userId: user.id });
+    });
+  });
+}
+
+/**
+ * Settings → Users → "Send reset link" for another admin: the same email and 30-minute link as
+ * "Forgot password". Same 5-minute wait; doesn't use their daily 5. Not for yourself (you change it
+ * with your current password), not while invited (resend the invite), not when deactivated.
+ */
+export async function sendTeamReset(user, sentBy) {
+  if (user.id === sentBy.id) throw new HttpError(409, 'Change your own password instead', { code: 'SELF' });
+  if (user.deletedAt) throw new HttpError(409, 'Reactivate the account first', { code: 'DEACTIVATED' });
+  if (user.invitedAt && !user.passwordChangedAt) throw new HttpError(409, 'They haven’t chosen a password yet. Resend the invite instead.', { code: 'INVITED' });
+  const keyHash = emailKeyHash(user.email);
+  return exclusive(keyHash, async () => {
+    await assertAllowed(keyHash, user.id, { countDaily: false });
+    // Rows from UserModel.findAdmin carry no `role`; sendLink addresses the email by it.
+    await sendLink({ ...user, role: 'ADMIN' }, keyHash, 'ADMIN', now(), (tx) =>
+      logAdminEvent(tx, sentBy.id, 'user.reset_sent', `Sent a password reset link to ${user.name ?? user.email}`, { userId: user.id }),
+    );
+  });
+}
+
+/** Is there an invite link still waiting? → its expiry, or null. */
+export async function pendingInviteUntil(userId) {
+  const row = await PasswordResetModel.pendingInvite(userId, now().toJSDate());
+  return row ? iso(row.expiresAt) : null;
+}
+
 const invalidLink = () => new HttpError(400, 'This link expired or was already used', { code: 'INVALID_TOKEN' });
 
 async function usableToken(token) {
@@ -181,9 +248,9 @@ const namesOf = (user) => user.client ?? { displayName: user.name };
 
 /** POST /api/auth/reset-password/check — is the link still good? Names for the live checklist. */
 export async function checkResetToken(token) {
-  const { user } = await usableToken(token);
-  const names = namesOf(user);
-  return { firstName: names.firstName ?? null, lastName: names.lastName ?? null, displayName: names.displayName ?? null };
+  const row = await usableToken(token);
+  const names = namesOf(row.user);
+  return { firstName: names.firstName ?? null, lastName: names.lastName ?? null, displayName: names.displayName ?? null, purpose: row.purpose };
 }
 
 /** POST /api/auth/reset-password — sets the new password and ends every session. No sign-in. */
@@ -200,13 +267,18 @@ export async function resetPassword(token, newPassword) {
   const { user } = row;
   // Whole seconds: sessions issued before this moment stop working (auth.middleware.js).
   const at = DateTime.fromSeconds(Math.floor(now().toSeconds()), { zone: 'utc' }).toJSDate();
+  const invite = row.purpose === 'INVITE';
   const done = await PasswordResetModel.consumeToken(
     { tokenId: row.id, userId: user.id, passwordHash: await argon2.hash(newPassword), at },
-    (tx) =>
-      queueEmail(tx, 'account.password_changed', {
+    async (tx) => {
+      // A first password after an invite: no "your password was changed" alarm, just the log.
+      if (invite) return logAdminEvent(tx, user.id, 'user.invite_accepted', 'Accepted the invite and chose a password');
+      if (user.role === 'ADMIN') await logAdminEvent(tx, user.id, 'auth.password_reset', 'Reset the password with an emailed link');
+      return queueEmail(tx, 'account.password_changed', {
         to: user.email,
         ...(user.role === 'ADMIN' ? { toName: user.name, locale: 'en' } : { clientId: user.clientId }),
-      }),
+      });
+    },
   );
   if (!done) throw invalidLink();
 }

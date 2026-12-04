@@ -2,6 +2,7 @@
 // worker sends it — so a booking rescheduled after the email was queued still shows the new date.
 // Each loader also says whether the email still makes sense (`cancel`): e.g. a deposit reminder for
 // a booking that is already confirmed is cancelled instead of sent.
+import { Duration } from 'luxon';
 import { CATALOG_BY_KEY } from '../../emails/catalog.js';
 import { appUrls, businessVars, formatDay, formatTime, paymentVars } from '../../emails/format.js';
 import EmailModel from '../../models/email.model.js';
@@ -114,10 +115,21 @@ export async function buildContext(row) {
   }
 
   // Groups whose values travel in the row itself (no secrets there): change, failure, storage…
-  for (const group of ['change', 'failure', 'storage', 'digest', 'bounce', 'reset']) {
+  for (const group of ['change', 'failure', 'storage', 'digest', 'bounce']) {
     if (extra[group]) data[group] = extra[group];
   }
   if (data.failure) data.failure.adminUrl = `${urls.admin}/settings/email`;
+
+  // One-use links (reset password, team invite) travel only in the encrypted `secrets`; how long
+  // they last travels in `data` as minutes and is written out in the email's language here.
+  if (entry?.vars.includes('reset') || entry?.vars.includes('invite')) {
+    const secrets = row.secretsEnc ? JSON.parse(decryptSecret(row.secretsEnc) ?? '{}') : {};
+    const lasts = (minutes) => (minutes ? Duration.fromObject(minutes % 1440 === 0 ? { days: minutes / 1440 } : minutes % 60 === 0 ? { hours: minutes / 60 } : { minutes }).reconfigure({ locale }).toHuman() : '');
+    if (entry.vars.includes('reset')) data.reset = { url: secrets.resetUrl ?? '', expiresIn: lasts(extra.reset?.minutes) };
+    if (entry.vars.includes('invite')) {
+      data.invite = { name: extra.invite?.name ?? '', invitedBy: extra.invite?.invitedBy ?? '', url: secrets.inviteUrl ?? '', expiresIn: lasts(extra.invite?.minutes) };
+    }
+  }
 
   return { data, locale };
 }

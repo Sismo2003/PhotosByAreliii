@@ -279,6 +279,12 @@ model User {
   passwordChangedAt  DateTime?
   invitedAt          DateTime?
   lastLoginAt        DateTime?
+  // Presence (Backend/services/presence.js, docs/presencia.md): when the admin panel was last open.
+  // Written on connect, when they go offline, and at most every 5 minutes while online.
+  lastSeenAt         DateTime?
+  // Soft delete for admins (Settings → Users → Deactivate): can't sign in, every session ends,
+  // their activity log stays. Clients use Client.deletedAt instead.
+  deletedAt          DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -308,13 +314,14 @@ model PushSubscription {
 }
 
 model PasswordResetToken {
-  id        Int       @id @default(autoincrement())
+  id        Int          @id @default(autoincrement())
   userId    Int
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String    @unique
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String       @unique
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime  @default(now())
+  purpose   TokenPurpose @default(RESET)
+  createdAt DateTime     @default(now())
 
   @@index([userId])
   @@map("password_reset_tokens")
@@ -333,6 +340,12 @@ model PasswordResetRequest {
 
   @@index([keyHash, createdAt])
   @@map("password_reset_requests")
+}
+
+// What a one-use password link is for: "Forgot password" (30 min) or a new admin's invite (72 h).
+enum TokenPurpose {
+  RESET
+  INVITE
 }
 
 enum ResetSource {
@@ -603,6 +616,7 @@ model ActivityEvent {
   @@index([clientId, createdAt])
   @@index([bookingId, createdAt])
   @@index([galleryId, type, createdAt])
+  @@index([actorType, actorId, createdAt]) // a user's activity log (Settings → Users)
   @@map("activity_events")
 }
 

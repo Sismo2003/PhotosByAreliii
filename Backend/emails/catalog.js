@@ -127,7 +127,7 @@ export const CATALOG = [
   {
     key: 'account.password_reset', group: 'account', name: 'Reset password', trigger: 'auto', switch: 'locked', lockedReason: SECURITY,
     when: 'A client asks to reset their password.',
-    vars: ['reset'], cards: [], required: ['reset.url'], wired: false, pending: 'Starts with “Forgot password” on the sign-in page.',
+    vars: ['reset'], cards: [], required: ['reset.url'], wired: true,
   },
   {
     key: 'account.password_changed', group: 'account', name: 'Password changed', trigger: 'auto', switch: 'locked', lockedReason: SECURITY,
@@ -155,6 +155,12 @@ export const CATALOG = [
     key: 'admin.email_bounced', group: 'admin', name: 'Email bounced', trigger: 'auto', switch: 'on', audience: 'admin',
     when: 'A client’s address rejects an email.',
     vars: ['bounce'], cards: [], wired: false, pending: 'Starts with the Mail inbox (phase 2).',
+  },
+
+  {
+    key: 'account.team_invite', group: 'admin', name: 'Team invite', trigger: 'manual', switch: 'locked', lockedReason: SECURITY,
+    when: 'You add someone in Settings → Users. They choose their password from the link.',
+    vars: ['invite'], cards: [], required: ['invite.url'], wired: true,
   },
 
   // ─── For support ───────────────────────────────────────────────────
@@ -228,6 +234,12 @@ export const VARIABLES = {
   reset: [
     ['reset.url', 'Reset link'],
     ['reset.expiresIn', 'Link valid for'],
+  ],
+  invite: [
+    ['invite.name', 'Their name'],
+    ['invite.invitedBy', 'Invited by'],
+    ['invite.url', 'Choose-password link'],
+    ['invite.expiresIn', 'Link valid for'],
   ],
   review: [['review.url', 'Review link']],
   change: [

@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import axios, { setUnauthorizedHandler } from "utils/axios";
 import { clearMailCache } from "utils/mailCache";
 import { detachPush } from "utils/push";
+import { startPresence, stopPresence } from "utils/presence";
 import { LOGIN_URL } from "constants/app.constant";
 import { AuthContext } from "./context";
 
@@ -70,13 +71,22 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  const logout = async () => {
+  // Online / away for Settings → Users: one live connection while an admin is signed in.
+  useEffect(() => {
+    if (!state.isAuthenticated) return undefined;
+    return startPresence();
+  }, [state.isAuthenticated]);
+
+  // `to`: where to land instead of the plain sign-in page (after changing your password: /login with
+  // your email filled in).
+  const logout = async (to = LOGIN_URL) => {
+    stopPresence();
     clearMailCache(); // the mailbox stays on this device only while signed in
     // Signed out = no more notifications here. It never holds up the sign out for long.
     await Promise.race([detachPush().catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
     await axios.post("/auth/logout").catch(() => {});
     dispatch({ type: "LOGOUT" });
-    window.location.replace(LOGIN_URL);
+    window.location.replace(typeof to === "string" ? to : LOGIN_URL);
   };
 
   if (!children) {

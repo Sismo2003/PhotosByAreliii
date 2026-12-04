@@ -24,14 +24,14 @@ const unauthorized = (res) =>
   res.status(401).json({ error_message: 'Authentication required', message: 'Unauthorized', error: true });
 
 // A valid signature is not enough: the account is re-read on every request, so a session ends
-// as soon as the client is deleted or the password changes (tokens issued before
+// as soon as the client is deleted, the admin deactivated (User.deletedAt) or the password changes (tokens issued before
 // `passwordChangedAt` are rejected) and the role is always the database's, never the token's.
 export function requireAuth(req, res, next) {
   optionalAuth(req, res, async () => {
     if (!req.user) return unauthorized(res);
     try {
       const session = await UserModel.findSession(req.user.id);
-      if (!session || session.client?.deletedAt) return unauthorized(res);
+      if (!session || session.deletedAt || session.client?.deletedAt) return unauthorized(res);
       if (session.passwordChangedAt && req.user.iat < Math.floor(session.passwordChangedAt.getTime() / 1000)) {
         return unauthorized(res);
       }

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { changePassword, checkResetLink, forgotPassword, login, logout, me, resetPasswordWithLink } from '../controllers/auth.controller.js';
-import { requireAuth } from '../middlewares/auth.middleware.js';
+import { optionalAuth, requireAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -36,7 +36,7 @@ const forgotLimit = perIp('forgot', 60 * 60 * 1000, 20);
 const resetLimit = perIp('reset', 15 * 60 * 1000, 10);
 
 router.post('/login', login);
-router.post('/logout', logout);
+router.post('/logout', optionalAuth, logout);
 router.get('/me', requireAuth, me);
 router.post('/change-password', requireAuth, changePasswordLimit, changePassword);
 router.post('/forgot-password', forgotLimit, forgotPassword);

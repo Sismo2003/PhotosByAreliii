@@ -15,6 +15,7 @@ const tabs = [
   { to: "/settings/email", label: "Email" },
   { to: "/settings/email-templates", label: "Email templates" },
   { to: "/settings/notifications", label: "Notifications" },
+  { to: "/settings/users", label: "Users" },
 ];
 
 export default function SettingsLayout() {
