@@ -38,3 +38,9 @@ export const setClientReminder = (id, body) => axios.put(`${BASE}/${id}/rebook-r
 export const deleteClient = (id) => axios.delete(`${BASE}/${id}`);
 
 export const restoreClient = (id) => axios.post(`${BASE}/${id}/restore`);
+
+/** "Gallery login" block → { hasLogin, retryAt, last: { at, source, status, sentAt, error } | null } */
+export const getClientPasswordReset = (id) => axios.get(`${BASE}/${id}/password-reset`);
+
+/** "Send password reset link": same email as "Forgot password"; 429 COOLDOWN { retryAt } within 5 minutes. */
+export const sendClientPasswordReset = (id) => axios.post(`${BASE}/${id}/password-reset`, {});

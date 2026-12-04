@@ -13,7 +13,7 @@ existen. Decisión del usuario: sin login de cliente todavía, la pantalla **sol
 
 | Qué | Dónde se enchufa | Qué cambia al estar listo |
 |---|---|---|
-| Crear login e invitar, reenviar invitación, restablecer contraseña | `client/index.jsx`, bloque "Gallery login" (`INTEGRATION(login)`) | Botones según `client.login.state`: `none` → "Create login & send invite", `invited` → "Resend invite", `active` → "Send password reset". El diseño los tiene (`AdminClients.dc.html`). |
+| Crear login e invitar, reenviar invitación | `client/LoginBlock.jsx`, bloque "Gallery login" (`INTEGRATION(login)`) | `none` → "Create login & send invite", `invited` → "Resend invite". El diseño los tiene (`AdminClients.dc.html`). **Hecho (2026-12-04):** "Send password reset link" para quien ya tiene login (`GET/POST /:id/password-reset`), con la espera de 5 min y el estado del último enlace. |
 | Casilla "Create their gallery login now" en Add client | `clients/new/index.jsx` | Agregar la casilla del diseño; el backend `POST /` aceptaría `createLogin`. |
 | Aviso por correo al cambiar el email | `Backend/models/client.model.js` (`update`, rama `email`) | Encolar el correo al nuevo email. Hoy solo cambia `User.email` y se escribe `client.email_changed`. |
 | Galerías del cliente (enlace al editor, estado) | perfil: bloque Sessions ya muestra `derived.galleryState` | Agregar enlace a Galleries cuando exista la ruta. |

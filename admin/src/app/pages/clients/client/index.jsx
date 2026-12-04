@@ -2,11 +2,10 @@
 // the profile panel, as a full page like the booking page).
 //   top bar (back to the list · prev/next · ⋯ menu)
 //   identity (since, name, status) → numbers → main column: Sessions, History
-//   side column: Contact (+ Edit details), Gallery login (read only), Rebook reminder, Private notes
+//   side column: Contact (+ Edit details), Gallery login (+ Send reset link), Rebook reminder, Private notes
 // Soft delete (⋯ → Delete client) hides the client everywhere; bookings and payments stay as they are.
 //
-// INTEGRATION(login): the client login does not exist yet, so "Gallery login" only shows the
-// state. Invite / reset actions and the "email changed" notice plug in here — see
+// INTEGRATION(login): creating the login / sending the invite is still missing — see
 // docs/clients-page-integraciones.md.
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
@@ -27,9 +26,10 @@ import { ActionButton, History, KeyValueRows, ToneTag } from "../../bookings/par
 import { Block } from "../../bookings/booking/layout";
 import { ReturningTag } from "../cells";
 import { clientPath } from "../helpers";
-import { clientStatusLabel, HEARD_FROM, loginDetail, loginInfo, money, sessionsLabel, TABS } from "../labels";
+import { clientStatusLabel, HEARD_FROM, money, sessionsLabel, TABS } from "../labels";
 import { ClientSkeleton } from "./ClientSkeleton";
 import { EditDetails } from "./EditDetails";
+import { LoginBlock } from "./LoginBlock";
 import { NotesBlock } from "./NotesBlock";
 import { ReminderBlock } from "./ReminderBlock";
 import { SessionsBlock } from "./SessionsBlock";
@@ -219,7 +219,6 @@ function Body({ data, goBack, backLabel, pager }) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const busy = useClientsStore((s) => s.busy);
-  const login = loginInfo(c.login);
 
   const remove = async () => {
     const res = await deleteClientThunk(c.id);
@@ -299,10 +298,7 @@ function Body({ data, goBack, backLabel, pager }) {
             )}
           </Block>
 
-          <Block title="Gallery login" boxed>
-            <ToneTag tone={login.tone}>{login.label}</ToneTag>
-            {loginDetail(c.login) && <p className="mt-2 text-ink-muted">{loginDetail(c.login)}</p>}
-          </Block>
+          <LoginBlock clientId={c.id} email={c.email} login={c.login} />
 
           <ReminderBlock clientId={c.id} reminder={c.reminder} />
           <NotesBlock clientId={c.id} notes={c.privateNotes} />

@@ -27,10 +27,13 @@ export function ToneTag({ tone = "pending", children, className }) {
 }
 
 /** Square caps button, 44px tall. `solid` = ink fill (primary action), else hairline outline. */
-export function ActionButton({ solid, danger, className, children, ...rest }) {
+/** `tooltip`: what the action does, shown on hover (global react-tooltip on [data-tooltip]). */
+export function ActionButton({ solid, danger, tooltip, className, children, ...rest }) {
   return (
     <button
       type="button"
+      data-tooltip={tooltip ? true : undefined}
+      data-tooltip-content={tooltip}
       className={clsx(
         "inline-flex min-h-11 items-center justify-center border px-4 caps whitespace-nowrap transition-colors",
         "disabled:cursor-not-allowed disabled:opacity-40",
@@ -131,6 +134,7 @@ ToneTag.propTypes = { tone: PropTypes.string, children: PropTypes.node, classNam
 ActionButton.propTypes = {
   solid: PropTypes.bool,
   danger: PropTypes.bool,
+  tooltip: PropTypes.string,
   className: PropTypes.string,
   children: PropTypes.node,
 };
