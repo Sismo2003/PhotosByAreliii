@@ -6,6 +6,7 @@ import clsx from "clsx";
 import PropTypes from "prop-types";
 import { Link } from "react-router";
 
+import { LEVEL_STYLES, formatSize, storageLevel } from "components/shared/storage/storageLevel";
 import { Skeleton } from "components/ui";
 
 import { folderIcon, mailPath } from "./format";
@@ -13,7 +14,7 @@ import { folderIcon, mailPath } from "./format";
 // Gmail shows the unread count on Inbox and Spam, and the total on Drafts.
 const countOf = (f) => (f.id === "drafts" ? f.total : f.id === "starred" || f.id === "sent" || f.id === "trash" ? 0 : f.unread);
 
-export function FolderNav({ folders, current, onCompose }) {
+export function FolderNav({ folders, quota, current, onCompose }) {
   return (
     <nav aria-label="Mail folders" className="hidden w-56 shrink-0 md:block">
       <button
@@ -33,7 +34,47 @@ export function FolderNav({ folders, current, onCompose }) {
               </li>
             ))}
       </ul>
+      {quota && <MailboxQuota quota={quota} />}
     </nav>
+  );
+}
+
+/**
+ * Gmail's meter under the folders: how full Areli's Hostinger mailbox is (IMAP QUOTA). Same bar and
+ * colors as the photo storage in the sidebar (components/shared/storage).
+ */
+function MailboxQuota({ quota }) {
+  const { usedBytes, limitBytes, messages, messagesLimit } = quota;
+  const freeBytes = Math.max(0, limitBytes - usedBytes);
+  const level = storageLevel(freeBytes, limitBytes, 0);
+  const usedPct = Math.min(100, (usedBytes / limitBytes) * 100);
+  // The message cap only matters when it's the closer of the two limits.
+  const messagesNear = messagesLimit && messages / messagesLimit > usedBytes / limitBytes && messages / messagesLimit >= 0.4;
+  return (
+    <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 pr-4 pl-3">
+      <span className="field-label" id="mailbox-quota-label">
+        Mailbox storage
+      </span>
+      <div
+        role="progressbar"
+        aria-labelledby="mailbox-quota-label"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(usedPct)}
+        aria-valuetext={`${formatSize(usedBytes)} of ${formatSize(limitBytes)} used`}
+        className="h-1.5 w-full bg-line"
+      >
+        <div className={clsx("h-full transition-[width] duration-300", LEVEL_STYLES[level].bar)} style={{ width: `${Math.max(usedPct, usedBytes ? 1 : 0)}%` }} />
+      </div>
+      <span className={clsx("text-small", LEVEL_STYLES[level].text)}>
+        {formatSize(usedBytes)} of {formatSize(limitBytes)} used
+      </span>
+      {messagesNear && (
+        <span className="text-small text-ink-muted">
+          {messages.toLocaleString()} of {messagesLimit.toLocaleString()} emails
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -104,7 +145,11 @@ export function ComposeFab({ onCompose }) {
   );
 }
 
-FolderNav.propTypes = { folders: PropTypes.array, current: PropTypes.string, onCompose: PropTypes.func.isRequired };
+MailboxQuota.propTypes = {
+  quota: PropTypes.shape({ usedBytes: PropTypes.number, limitBytes: PropTypes.number, messages: PropTypes.number, messagesLimit: PropTypes.number }).isRequired,
+};
+
+FolderNav.propTypes = { folders: PropTypes.array, quota: PropTypes.object, current: PropTypes.string, onCompose: PropTypes.func.isRequired };
 FolderLink.propTypes = { folder: PropTypes.object, active: PropTypes.bool };
 FolderMenu.propTypes = { folders: PropTypes.array, current: PropTypes.string };
 ComposeFab.propTypes = { onCompose: PropTypes.func.isRequired };

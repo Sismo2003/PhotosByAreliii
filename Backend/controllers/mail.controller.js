@@ -2,7 +2,7 @@
 import ClientModel from '../models/client.model.js';
 import { sendMail } from '../services/email/compose.js';
 import { safeEmailHtml } from '../services/email/message-html.js';
-import { applyAction, listFolders, listMessages, mailboxAddress, readMessage } from '../services/email/mailbox.js';
+import { applyAction, listFolders, listMessages, mailboxAddress, mailboxQuota, readMessage } from '../services/email/mailbox.js';
 import { parseId, sendError } from '../utils/http.js';
 
 const send = (res, status, data, message) => res.status(status).json({ message, data, error: false });
@@ -18,7 +18,11 @@ const handler = (run, message, failure) => async (req, res) => {
 const addresses = (field) => (field?.value ?? []).map((a) => ({ name: a.name || '', address: (a.address || '').toLowerCase() }));
 
 // GET /api/admin/mail/folders
-export const getFolders = handler(async () => ({ folders: await listFolders(), me: mailboxAddress() }), 'Folders loaded', 'Failed to load your folders');
+// `quota`: how full the mailbox is (null when the server doesn't report it).
+export const getFolders = handler(async () => {
+  const folders = await listFolders();
+  return { folders, me: mailboxAddress(), quota: await mailboxQuota() };
+}, 'Folders loaded', 'Failed to load your folders');
 
 // GET /api/admin/mail/messages?folder&page&q
 export const getMessages = handler(async (req) => {

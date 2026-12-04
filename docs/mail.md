@@ -89,3 +89,12 @@ Lo que se envía en desarrollo sigue yendo a Mailpit.
 - Detectar rebotes (`docs/correos.md` §7.4) y enlazarlos a `EmailOutbox`.
 - Formato en el texto (negritas, listas) y adjuntar archivos al redactar.
 - Etiquetas y "Move to" a carpetas propias.
+
+## Espacio del buzón
+
+`GET /folders` trae también `quota: { usedBytes, limitBytes, messages, messagesLimit }`, leída con
+IMAP QUOTA (RFC 2087, `mailboxQuota()` en `Backend/services/email/mailbox.js`). Hostinger reporta
+**5 GB** y **100,000 mensajes**. El admin la muestra bajo las carpetas, como Gmail ("Mailbox storage", misma
+barra y colores que el almacenamiento de fotos); el conteo de mensajes solo aparece si ese límite
+está más cerca que el de espacio. `null` si el servidor no la reporta (GreenMail en dev no tiene
+límite, así que en dev no se ve).

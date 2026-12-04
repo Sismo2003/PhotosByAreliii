@@ -72,6 +72,7 @@ export default function Mail() {
 
   const [folders, setFolders] = useState(() => cachedFolders());
   const [me, setMe] = useState(() => cachedOwner());
+  const [quota, setQuota] = useState(null);
   const [setupError, setSetupError] = useState(null); // mailbox not connected / unreachable
   const [list, setList] = useState(() => cachedList(folder, page, q));
   const [refreshing, setRefreshing] = useState(false);
@@ -93,6 +94,7 @@ export default function Mail() {
       cacheFolders(data.data.folders);
       setFolders(data.data.folders);
       setMe(data.data.me);
+      setQuota(data.data.quota ?? null);
       setSetupError(null);
     } catch (e) {
       // With something on screen, a failed refresh stays quiet; with nothing, explain why.
@@ -258,7 +260,7 @@ export default function Mail() {
         </form>
 
         <div className="mt-4 flex gap-6">
-          <FolderNav folders={folders} current={folder} onCompose={() => setComposing(true)} />
+          <FolderNav folders={folders} quota={quota} current={folder} onCompose={() => setComposing(true)} />
 
           <div className="min-w-0 flex-1">
             <div className="mb-2 md:hidden">

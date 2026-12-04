@@ -205,6 +205,22 @@ export async function listFolders() {
   return folders;
 }
 
+/**
+ * How full the mailbox is (IMAP QUOTA, RFC 2087 — Hostinger: 5 GB and 100,000 messages), for the
+ * meter under the folders, like Gmail's. → { usedBytes, limitBytes, messages, messagesLimit } or null
+ * when the server doesn't say. Never fails the caller.
+ */
+export async function mailboxQuota() {
+  try {
+    const c = await getClient();
+    const q = await c.getQuota('INBOX');
+    if (!q?.storage?.limit) return null;
+    return { usedBytes: q.storage.usage ?? 0, limitBytes: q.storage.limit, messages: q.message?.usage ?? null, messagesLimit: q.message?.limit ?? null };
+  } catch {
+    return null;
+  }
+}
+
 /** Unread in Inbox — the sidebar badge. Null when the mailbox isn't set up or can't be reached. */
 let unreadCache = null; // { at, value }
 export async function inboxUnread() {
