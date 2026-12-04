@@ -10,6 +10,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DateTime } from 'luxon';
+import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import { CATALOG_BY_KEY, isLocked } from '../../emails/catalog.js';
 import { fill, render } from '../../emails/render.js';
 import EmailModel from '../../models/email.model.js';
@@ -21,7 +22,8 @@ import { buildContext } from './context.js';
 import { queueEmail } from './outbox.js';
 import { getSettings, settingsError, templateEnabled } from './settings.js';
 import { templateForSend } from './templates.js';
-import { getTransport, recipientAllowed } from './transport.js';
+import { getTransport, recipientAllowed, USES_MAILPIT } from './transport.js';
+import { appendToSent } from './mailbox.js';
 
 const SHARED_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'shared');
 const LOGO_CID = 'pba-logo';
@@ -127,7 +129,40 @@ export async function buildMessage(row) {
       });
     }
   }
-  return { message, subject: email.subject, versionId };
+  // One-time values that must not outlive the send (see copyToSent).
+  const d = row.isTest ? {} : ctx.data;
+  const secrets = { links: [d.reset?.url, d.invite?.url].filter(Boolean), codes: [d.login?.tempPassword].filter(Boolean) };
+  return { message, subject: email.subject, versionId, secrets };
+}
+
+const REMOVED_LINK = '[one-time link — removed from this copy]';
+const REMOVED_CODE = '[removed from this copy]';
+
+/**
+ * Admin → Mail → Sent shows everything the studio sent, like Gmail: Areli's own emails (compose.js)
+ * and these. Same switch (Settings → Email → copy to Sent). One-use links and temporary passwords
+ * are taken out of the copy: the outbox erases them once sent, and the mailbox must not keep them.
+ * A failed copy never turns a sent email into an error.
+ */
+async function copyToSent({ message, secrets }) {
+  if (getSettings()?.email.copyToSentFolder === false && !USES_MAILPIT) return;
+  let { html = '', text = '' } = message;
+  for (const link of secrets.links) {
+    html = html.replaceAll(`href="${link}"`, 'href="#"').replaceAll(link, REMOVED_LINK);
+    text = text.replaceAll(link, REMOVED_LINK);
+  }
+  for (const code of secrets.codes) {
+    // The body went through Liquid's HTML escape (& < > " ').
+    const escaped = code.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&#34;', "'": '&#39;' })[c]);
+    html = html.replaceAll(escaped, REMOVED_CODE).replaceAll(code, REMOVED_CODE);
+    text = text.replaceAll(code, REMOVED_CODE);
+  }
+  try {
+    const raw = await new MailComposer({ ...message, html, text, date: now().toJSDate() }).compile().build();
+    await appendToSent(raw);
+  } catch (error) {
+    console.error('[email] copy to Sent failed', error.message);
+  }
 }
 
 async function processRow(row) {
@@ -167,6 +202,7 @@ async function processRow(row) {
       sizeBytes: Buffer.byteLength(built.message.html ?? ''),
     });
     if (!row.isTest) await EmailModel.logSent({ ...sent, name: entry?.name ?? row.key }).catch(() => {});
+    copyToSent(built); // not awaited: the outbox doesn't wait on IMAP
   } catch (error) {
     await EmailModel.update(row.id, { subject: built.subject }).catch(() => {});
     await fail(row, row.attempts + 1, error);

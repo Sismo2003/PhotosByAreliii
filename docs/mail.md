@@ -64,6 +64,13 @@ conexión IMAP IDLE.
 | POST | `/actions` `{ folder, uids, action }` | read · unread · star · unstar · archive · trash · spam · notSpam · moveToInbox · deleteForever |
 | POST | `/send` `{ mode, to, cc, bcc, subject, text, original? }` | new · reply · replyAll · forward. Cita el original (o lo reenvía con adjuntos), lo manda por el SMTP de Settings → Email, lo copia a **Sent** por IMAP y marca el original como respondido |
 
+**Sent tiene todo lo que sale de la cuenta**, como Gmail: lo que Areli escribe (`/send`) y también
+cada correo automático del outbox (reservas, reset de contraseña, invitaciones…), que el worker
+(`Backend/services/email/worker.js`, `copyToSent`) copia por IMAP después de enviarlo. Mismo switch
+`copyToSentFolder`. En la copia se quitan los enlaces de un solo uso y las contraseñas temporales
+("[one-time link — removed from this copy]"). Los "Send test" también se copian ([TEST] en el asunto). Los correos
+enviados antes de este cambio no están en Sent.
+
 Código: `Backend/services/email/mailbox.js` (una conexión IMAP compartida con ImapFlow, se rehace
 si se cae o se guarda Settings → Email), `message-html.js` (saneado), `compose.js` (envío).
 Login: el mismo usuario y contraseña del SMTP (`imap.useSmtpPassword`), servidor
