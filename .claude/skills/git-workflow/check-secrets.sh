@@ -17,7 +17,7 @@ fail() { echo "✗ $1"; bad=1; }
 
 # 1. Forbidden file names / extensions
 echo "$FILES" | grep -E '(^|/)\.env($|\.)|\.(pem|key|crt|p12|pfx|jpe?g|png|webp|heic|gif|pdf|docx|xlsx|zip|dump|sqlite3?|db|log)$|(^|/)(Backend/storage|Backend/uploads|node_modules|dist)/|pass-temp' \
-  | grep -vE '\.env\.example$|\.env\.development$|deploy/\.env\.template$|^(Frontend|admin|client)/public/(apple-touch-icon|icon-(192|512|maskable-512))\.png$|^shared/brand/icons/(app-icon-1024|apple-touch-icon|icon-(192|512|maskable-512))\.png$|client/public/login\.jpg$|^Frontend/src/assets/photos/[a-z0-9-]+\.jpg$' \
+  | grep -vE '\.env\.example$|\.env\.development$|deploy/\.env\.template$|^(Frontend|admin|client)/public/(apple-touch-icon|icon-(192|512|maskable-512))\.png$|^shared/brand/icons/(app-icon-1024|apple-touch-icon|icon-(192|512|maskable-512))\.png$|^shared/brand/logo-(script-)?on-(light|dark)\.png$|client/public/login\.jpg$|^Frontend/src/assets/photos/[a-z0-9-]+\.jpg$' \
   | while read -r f; do echo "✗ archivo prohibido: $f"; done | grep . && bad=1
 
 # 2. Big files (> 2 MB)

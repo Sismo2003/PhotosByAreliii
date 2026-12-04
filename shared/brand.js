@@ -15,3 +15,12 @@ export const LOGO = {
   // Light ink, for the dark theme of the portals.
   onDark: "brand/logo-on-dark.png",
 };
+
+// Small-size lockup (the admin's sidebar and headers, ≤ 56 px tall): only the script, cropped and
+// pre-scaled to 144 px tall (Lanczos), with "PHOTOGRAPHY" set as live text below it. At those sizes
+// the word inside the full PNG would be ~4 px tall and unreadable. Regenerate both from the files
+// above when the logo changes (crop rows above "PHOTOGRAPHY", trim, resize to 144 px tall).
+export const LOGO_SCRIPT = {
+  onLight: "brand/logo-script-on-light.png",
+  onDark: "brand/logo-script-on-dark.png",
+};
