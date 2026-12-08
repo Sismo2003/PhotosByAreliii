@@ -38,7 +38,8 @@ Extra de la plataforma: si el remitente es un `Client` (por email) sale "· Clie
 Sin Redis: dos cachés simples.
 
 - **Navegador** (`admin/src/utils/mailCache.js`). Solo la primera visita muestra skeleton. Después,
-  cada entrada o recarga pinta al instante la última lista conocida (carpetas, contadores y página),
+  cada entrada o recarga pinta al instante la última lista conocida (carpetas, contadores, página y
+  el medidor "Mailbox storage", que en IMAP tarda en calcularse),
   guardada en `localStorage` (solo encabezados y extractos, últimas 20 páginas), y la refresca en
   silencio: sin spinner (el ícono Refresh solo gira si Areli lo toca). Lo que llegó nuevo entra con
   una animación (`.mail-row-in` en `styles/index.css`: la fila se abre, aparece y deja una línea

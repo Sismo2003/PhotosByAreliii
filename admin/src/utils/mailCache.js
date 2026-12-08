@@ -2,7 +2,7 @@
 // loads from Hostinger, every later visit (or reload) paints the last known screen right away and
 // refreshes it quietly behind.
 //
-//   - localStorage: folders + list pages (headers and snippets only, ~15 KB a page), so they
+//   - localStorage: folders, mailbox quota ("Mailbox storage", slow to compute on IMAP) + list pages (headers and snippets only, ~15 KB a page), so they
 //     survive a reload. Capped to the last 20 pages.
 //   - Memory only: open messages (bodies). A message never changes once received, so opening it
 //     again is instant — but bodies are not written to the device's disk.
@@ -14,7 +14,7 @@ const MAX_MESSAGES = 50;
 const listKey = (folder, page, q) => `${folder}|${page}|${q ?? ""}`;
 const messageKey = (folder, uid) => `${folder}|${uid}`;
 
-let store = null; // { me, folders, lists: { key: { data, at } } }
+let store = null; // { me, folders, quota, lists: { key: { data, at } } }
 const messages = new Map(); // insertion order = LRU
 
 function load() {
@@ -24,7 +24,7 @@ function load() {
   } catch {
     store = null;
   }
-  if (!store || typeof store !== "object") store = { me: "", folders: null, lists: {} };
+  if (!store || typeof store !== "object") store = { me: "", folders: null, quota: null, lists: {} };
   return store;
 }
 
@@ -48,6 +48,12 @@ export const cachedOwner = () => load().me;
 export const cachedFolders = () => load().folders;
 export function cacheFolders(folders) {
   load().folders = folders;
+  save();
+}
+
+export const cachedQuota = () => load().quota ?? null;
+export function cacheQuota(quota) {
+  load().quota = quota;
   save();
 }
 
@@ -89,7 +95,7 @@ export function forgetMessages(folder, uids) {
 }
 
 export function clearMailCache() {
-  store = { me: "", folders: null, lists: {} };
+  store = { me: "", folders: null, quota: null, lists: {} };
   messages.clear();
   try {
     localStorage.removeItem(KEY);

@@ -18,10 +18,12 @@ import {
   cacheFolders,
   cacheList,
   cacheMessage,
+  cacheQuota,
   cachedFolders,
   cachedList,
   cachedMessage,
   cachedOwner,
+  cachedQuota,
   forgetMessages,
   patchCachedLists,
   setMailboxOwner,
@@ -72,7 +74,7 @@ export default function Mail() {
 
   const [folders, setFolders] = useState(() => cachedFolders());
   const [me, setMe] = useState(() => cachedOwner());
-  const [quota, setQuota] = useState(null);
+  const [quota, setQuota] = useState(() => cachedQuota());
   const [setupError, setSetupError] = useState(null); // mailbox not connected / unreachable
   const [list, setList] = useState(() => cachedList(folder, page, q));
   const [refreshing, setRefreshing] = useState(false);
@@ -94,6 +96,7 @@ export default function Mail() {
       cacheFolders(data.data.folders);
       setFolders(data.data.folders);
       setMe(data.data.me);
+      cacheQuota(data.data.quota ?? null);
       setQuota(data.data.quota ?? null);
       setSetupError(null);
     } catch (e) {
