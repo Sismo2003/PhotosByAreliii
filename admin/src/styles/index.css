@@ -351,3 +351,32 @@ html.dark {
     animation: none;
   }
 }
+
+/* Shared meters (components/shared/storage/Meter.jsx): while the number is being calculated the bar
+   keeps filling from the left, so the frame is already there and the wait reads as progress. */
+.meter-loading {
+  animation: meter-fill 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: left;
+}
+
+@keyframes meter-fill {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-loading {
+    animation: none;
+    transform: scaleX(0.3);
+  }
+}

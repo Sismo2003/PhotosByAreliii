@@ -14,7 +14,7 @@ const MAX_MESSAGES = 50;
 const listKey = (folder, page, q) => `${folder}|${page}|${q ?? ""}`;
 const messageKey = (folder, uid) => `${folder}|${uid}`;
 
-let store = null; // { me, folders, quota, lists: { key: { data, at } } }
+let store = null; // { me, folders, quota?, lists: { key: { data, at } } }
 const messages = new Map(); // insertion order = LRU
 
 function load() {
@@ -24,7 +24,7 @@ function load() {
   } catch {
     store = null;
   }
-  if (!store || typeof store !== "object") store = { me: "", folders: null, quota: null, lists: {} };
+  if (!store || typeof store !== "object") store = { me: "", folders: null, lists: {} };
   return store;
 }
 
@@ -51,7 +51,8 @@ export function cacheFolders(folders) {
   save();
 }
 
-export const cachedQuota = () => load().quota ?? null;
+// undefined = never loaded on this device (the meter animates); null = the mailbox has no quota.
+export const cachedQuota = () => load().quota;
 export function cacheQuota(quota) {
   load().quota = quota;
   save();
@@ -95,7 +96,7 @@ export function forgetMessages(folder, uids) {
 }
 
 export function clearMailCache() {
-  store = { me: "", folders: null, quota: null, lists: {} };
+  store = { me: "", folders: null, lists: {} };
   messages.clear();
   try {
     localStorage.removeItem(KEY);

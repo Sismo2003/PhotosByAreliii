@@ -16,6 +16,7 @@ Instrucciones que los agentes de código cargan según el área en la que trabaj
 | **Interfaz** | [`frontend`](frontend/SKILL.md) | Landing pública en Astro + islas React |
 | | [`landing-seo`](landing-seo/SKILL.md) | SEO/GEO de las páginas públicas |
 | | [`admin-tables`](admin-tables/SKILL.md) | Estructura obligatoria de tablas y *skeletons* en `admin/` |
+| | [`fast-loading`](fast-loading/SKILL.md) | Velocidad percibida: el marco fijo desde el primer frame, valores en caché, carga animada en su lugar |
 | | [`client-portal`](client-portal/SKILL.md) | Portal del cliente (`client/`), `/login`, `/api/client/*` |
 | **Configuración** | [`site-config`](site-config/SKILL.md) | `shared/site.js`: contacto, redes, pagos y precios |
 

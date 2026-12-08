@@ -6,6 +6,7 @@ import clsx from "clsx";
 import PropTypes from "prop-types";
 import { Link } from "react-router";
 
+import { Meter } from "components/shared/storage/Meter";
 import { LEVEL_STYLES, formatSize, storageLevel } from "components/shared/storage/storageLevel";
 import { Skeleton } from "components/ui";
 
@@ -34,49 +35,48 @@ export function FolderNav({ folders, quota, current, onCompose }) {
               </li>
             ))}
       </ul>
-      {quota && <MailboxQuota quota={quota} />}
+      {quota !== null && <MailboxQuota quota={quota} />}
     </nav>
   );
 }
 
 /**
  * Gmail's meter under the folders: how full Areli's Hostinger mailbox is (IMAP QUOTA). Same bar and
- * colors as the photo storage in the sidebar (components/shared/storage).
+ * colors as the photo storage in the sidebar (components/shared/storage/Meter). `quota` undefined =
+ * still calculating (IMAP is slow): label and bar stay put, the bar animates, the line says
+ * "Calculating…". null = this mailbox has no quota, so FolderNav leaves the meter out.
  */
 function MailboxQuota({ quota }) {
+  if (!quota) return <Meter id="mailbox-quota-label" label="Mailbox storage" loading className={QUOTA_BOX} />;
+
   const { usedBytes, limitBytes, messages, messagesLimit } = quota;
   const freeBytes = Math.max(0, limitBytes - usedBytes);
   const level = storageLevel(freeBytes, limitBytes, 0);
   const usedPct = Math.min(100, (usedBytes / limitBytes) * 100);
   // The message cap only matters when it's the closer of the two limits.
   const messagesNear = messagesLimit && messages / messagesLimit > usedBytes / limitBytes && messages / messagesLimit >= 0.4;
+  const used = `${formatSize(usedBytes)} of ${formatSize(limitBytes)} used`;
   return (
-    <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4 pr-4 pl-3">
-      <span className="field-label" id="mailbox-quota-label">
-        Mailbox storage
-      </span>
-      <div
-        role="progressbar"
-        aria-labelledby="mailbox-quota-label"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(usedPct)}
-        aria-valuetext={`${formatSize(usedBytes)} of ${formatSize(limitBytes)} used`}
-        className="h-1.5 w-full bg-line"
-      >
-        <div className={clsx("h-full transition-[width] duration-300", LEVEL_STYLES[level].bar)} style={{ width: `${Math.max(usedPct, usedBytes ? 1 : 0)}%` }} />
-      </div>
-      <span className={clsx("text-small", LEVEL_STYLES[level].text)}>
-        {formatSize(usedBytes)} of {formatSize(limitBytes)} used
-      </span>
+    <Meter
+      id="mailbox-quota-label"
+      label="Mailbox storage"
+      pct={Math.max(usedPct, usedBytes ? 1 : 0)}
+      barClassName={LEVEL_STYLES[level].bar}
+      text={used}
+      textClassName={LEVEL_STYLES[level].text}
+      valueText={used}
+      className={QUOTA_BOX}
+    >
       {messagesNear && (
         <span className="text-small text-ink-muted">
           {messages.toLocaleString()} of {messagesLimit.toLocaleString()} emails
         </span>
       )}
-    </div>
+    </Meter>
   );
 }
+
+const QUOTA_BOX = "mt-6 border-t border-line pt-4 pr-4 pl-3";
 
 function FolderLink({ folder, active }) {
   const Icon = folderIcon(folder.id);
@@ -146,7 +146,7 @@ export function ComposeFab({ onCompose }) {
 }
 
 MailboxQuota.propTypes = {
-  quota: PropTypes.shape({ usedBytes: PropTypes.number, limitBytes: PropTypes.number, messages: PropTypes.number, messagesLimit: PropTypes.number }).isRequired,
+  quota: PropTypes.shape({ usedBytes: PropTypes.number, limitBytes: PropTypes.number, messages: PropTypes.number, messagesLimit: PropTypes.number }),
 };
 
 FolderNav.propTypes = { folders: PropTypes.array, quota: PropTypes.object, current: PropTypes.string, onCompose: PropTypes.func.isRequired };

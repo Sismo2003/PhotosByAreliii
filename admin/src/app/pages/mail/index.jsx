@@ -263,7 +263,7 @@ export default function Mail() {
         </form>
 
         <div className="mt-4 flex gap-6">
-          <FolderNav folders={folders} quota={quota} current={folder} onCompose={() => setComposing(true)} />
+          <FolderNav folders={folders} quota={setupError ? null : quota} current={folder} onCompose={() => setComposing(true)} />
 
           <div className="min-w-0 flex-1">
             <div className="mb-2 md:hidden">

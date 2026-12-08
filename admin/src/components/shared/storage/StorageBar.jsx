@@ -1,7 +1,6 @@
 // Import Dependencies
 import PropTypes from "prop-types";
 import { Link } from "react-router";
-import clsx from "clsx";
 
 // Local Imports
 import { SUPPORT_EMAIL } from "constants/app.constant";
@@ -10,6 +9,7 @@ import {
   formatSize,
   storageLevel,
 } from "./storageLevel";
+import { Meter } from "./Meter";
 
 // ----------------------------------------------------------------------
 
@@ -21,14 +21,18 @@ const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
 )}`;
 
 export function StorageBar({ status, error, className }) {
-  if (error || !status) {
+  // Frame always on screen (skill fast-loading): the last known status paints at once
+  // (useStorageStatus caches it); with nothing yet the bar animates and says "Calculating…".
+  if (!status) {
     return (
-      <div className={clsx("flex flex-col gap-2", className)}>
-        <span className="field-label">Storage</span>
-        <span className="text-small text-ink-muted">
-          {error ? "Unavailable right now" : "Checking…"}
-        </span>
-      </div>
+      <Meter
+        id="storage-label"
+        label="Storage"
+        loading={!error}
+        text="Unavailable right now"
+        textClassName="text-ink-muted"
+        className={className}
+      />
     );
   }
 
@@ -40,28 +44,16 @@ export function StorageBar({ status, error, className }) {
   const styles = LEVEL_STYLES[level];
 
   return (
-    <div className={clsx("flex flex-col gap-2", className)}>
-      <span className="field-label" id="storage-label">
-        Storage
-      </span>
-      <div
-        role="progressbar"
-        aria-labelledby="storage-label"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(usedPct)}
-        aria-valuetext={`${formatSize(freeBytes)} free of ${formatSize(totalBytes)}`}
-        className="h-1.5 w-full bg-line"
-      >
-        <div
-          className={clsx("h-full transition-[width] duration-300", styles.bar)}
-          style={{ width: `${usedPct}%` }}
-        />
-      </div>
-      <span className={clsx("text-small", styles.text)}>
-        {formatSize(freeBytes)} free of {formatSize(totalBytes)}
-      </span>
-
+    <Meter
+      id="storage-label"
+      label="Storage"
+      pct={usedPct}
+      barClassName={styles.bar}
+      text={`${formatSize(freeBytes)} free of ${formatSize(totalBytes)}`}
+      textClassName={styles.text}
+      valueText={`${formatSize(freeBytes)} free of ${formatSize(totalBytes)}`}
+      className={className}
+    >
       {level === "CRITICAL" && (
         <Link
           to="/galleries?sort=oldest"
@@ -84,7 +76,7 @@ export function StorageBar({ status, error, className }) {
           .
         </p>
       )}
-    </div>
+    </Meter>
   );
 }
 

@@ -34,6 +34,13 @@ Empieza por `handoff.md`.
 - Todo componente que espere datos muestra **`Skeleton`** (`components/ui`, el de REACT-COMPONETS) con la
   forma del contenido; nunca texto "Loading…" ni huecos en blanco. Spinners solo en botones/acciones.
 
+## Carga: que se sienta instantáneo
+
+- Skill **`fast-loading`** (`.claude/skills/fast-loading/SKILL.md`): lo fijo (títulos, etiquetas, barras)
+  se pinta desde el primer frame y nunca aparece de golpe; cuando llegan los datos solo cambia el valor.
+  Se pinta primero el último valor guardado y se corrige en silencio. Medidores: `Meter.jsx` con barra
+  que se llena y "Calculating…".
+
 ## Despliegue: solo por CI/CD, siempre por Tailscale
 
 - Producción corre en el servidor `grid` y se despliega **únicamente** con push a `main` → GitHub Actions →
