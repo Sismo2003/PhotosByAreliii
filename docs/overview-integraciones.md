@@ -12,15 +12,18 @@ vistas en total.
 
 ### Receta (3 pasos)
 
-1. **Cloudflare:** en *Analytics & Logs → Web Analytics → Add a site*, agrega
-   `photosbyareliii.com`.
-   - Si el DNS pasa por Cloudflare (nube naranja), se puede activar solo.
-   - Si no, Cloudflare da un `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "…"}'>`.
-2. **Frontend (Astro):** pega ese script en el layout común de las páginas públicas, antes de
-   `</body>`. **No** va en `admin/` ni en la galería privada del cliente.
-   - `Frontend/` todavía no tiene layout; este archivo no existe aún.
-   - Si nginx manda una CSP, agrega `static.cloudflareinsights.com` (script) y
-     `cloudflareinsights.com` (connect).
+1. **Cloudflare:** en *Analytics & Logs → Web Analytics*, el sitio `photosbyareliii.com` va en
+   **JS snippet installation**, no en *Automatic setup*. La automática se inyectaría en todas las
+   rutas (también `/admin`) y, de hecho, en producción no llegó a inyectarse nunca (por eso el
+   widget marcaba 0 el 2026-12-08).
+2. **Beacon a mano, solo en `/` y `/client`** (token público `08e4d182…`):
+   - Landing: `Frontend/src/layouts/Layout.astro`, antes de `</body>` (todas las páginas públicas).
+   - Portal: `client/public/analytics.js`, cargado desde `client/index.html`. Ese HTML también
+     sirve `/login`, así que el script solo agrega el beacon si la ruta empieza con `/client`.
+   - `admin/` no lo lleva: sus visitas no cuentan.
+   - CSP: `Frontend/nginx.conf` y `client/nginx.conf` permiten `https://static.cloudflareinsights.com`
+     en `script-src` y `https://cloudflareinsights.com` en `connect-src`. Sin eso el navegador bloquea
+     el beacon sin avisar y el contador se queda en 0.
 3. **Backend:** en `Backend/.env` (o en el `.env` del despliegue) define:
    - `CF_ACCOUNT_ID`: el Account ID, a la derecha en el dashboard.
    - `CF_SITE_TAG`: el *site tag* del sitio. Se ve en la URL o en *Manage site*; no es el token
@@ -28,7 +31,8 @@ vistas en total.
    - `CF_API_TOKEN`: *My Profile → API Tokens → Create Token → Custom*, con el permiso
      **Account → Account Analytics → Read**.
 
-   Reinicia el backend. El widget pasa de "Not connected" al número.
+   En el servidor ese archivo es `Backend/.env` (lo carga `api` en `deploy/docker-compose.yml`);
+   recrea el contenedor `api` para que lea las variables. El widget pasa de "Not connected" al número.
 
 Código: `Backend/services/cloudflare-analytics.js` (consulta GraphQL
 `rumPageloadEventsAdaptiveGroups`, caché de 10 min) y

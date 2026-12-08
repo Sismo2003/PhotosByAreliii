@@ -90,5 +90,8 @@ const graph = { "@context": "https://schema.org", "@graph": [businessNode(site, 
       <slot />
     </main>
     <Footer lang={lang} />
+    <!-- Cloudflare Web Analytics (visits on the admin Overview — docs/overview-integraciones.md).
+         Only here and in the client portal, so /admin is never counted. CSP allows it in nginx.conf. -->
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "08e4d182a6bb47638c3dcf8e465103c8"}'></script>
   </body>
 </html>
