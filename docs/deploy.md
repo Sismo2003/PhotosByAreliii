@@ -95,7 +95,7 @@ Decisiones:
 
 | Qué | Dónde |
 |---|---|
-| Secretos de la API (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`, `TURNSTILE_*`…) | `<repo>/Backend/.env` en el servidor (600) |
+| Secretos de la API (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`, `TURNSTILE_*`…) y `OWNER_EMAIL` | `<repo>/Backend/.env` en el servidor (600) |
 | Dominio, certificado, rutas, passwords de MySQL, tag desplegado | `<repo>/deploy/.env` en el servidor (600) — plantilla: `deploy/.env.template` |
 | Datos reales del negocio (teléfono, correos…) | secret `SITE_JS_B64` en GitHub (se hornea en las imágenes) |
 | Fotos, base de datos y config. de correo | `$DATA_DIR/{photos,mysql,config}` (en `grid`: `/mnt/main/pba`); `photos` y `mysql` son discos `.img` en `/etc/fstab`; `config/settings.json` lo edita Areli en Settings → Email |
@@ -131,6 +131,9 @@ Todo por Tailscale (`ssh -p <puerto> <usuario>@<host-tailscale>`).
 2. **Rellenar antes de crear los discos** `deploy/.env` (desde `deploy/.env.template`; contraseñas: `openssl rand -hex 24`;
    revisa `DATA_DIR` y `PHOTOS_SIZE`) y `Backend/.env` (`JWT_SECRET`, `GALLERY_ENC_KEY`, `CONFIG_SECRET_KEY`…; ver
    `Backend/.env.example`). `chmod 600` ambos. `MYSQL_PASSWORD` y `MYSQL_ROOT_PASSWORD` solo aplican al inicializar la base.
+   **No olvides `OWNER_EMAIL`** en `Backend/.env` (el correo `bookings@` del dominio del estudio): es el correo de contacto que va en
+   los derechos de cada foto (metadatos y "Terms" del panel de información). Sin él sale `hello@example.com`, y las
+   copias web y miniaturas que se generen así lo guardan dentro del archivo.
 3. **Preparar** (discos de tamaño fijo, carpeta `config/`, red `nginx`; no sobrescribe los `.env`):
    `cd /root/PhotosByAreliii && sudo deploy/server-setup.sh`
 4. **Llave de CI propia** (distinta de la de otros proyectos: no puede disparar deploys ajenos):
@@ -212,6 +215,15 @@ docker exec pba-mysql mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transac
 cp "$DATA_DIR"/config/settings.json /root/backups/settings-$(date +%F).json   # config. de correo (contraseñas cifradas)
 ```
 
+**Cambiar `Backend/.env` en el servidor** (p. ej. `OWNER_EMAIL`): `docker compose restart` **no** relee el
+`env_file`; hay que recrear el contenedor de la API (solo ese, unos segundos sin API):
+
+```bash
+cd /root/PhotosByAreliii/deploy
+docker compose up -d --force-recreate --no-deps api
+docker exec pba-api printenv OWNER_EMAIL             # comprobar el valor nuevo
+```
+
 Las migraciones solo avanzan: un rollback de imagen **no** deshace el esquema. Para cambios destructivos, haz
 primero la migración compatible hacia atrás (skill `db-migrations`).
 
@@ -223,6 +235,7 @@ primero la migración compatible hacia atrás (skill `db-migrations`).
 |---|---|
 | La API arranca pero no llega a `mysql` (timeouts, `P1001`) | La subred de `pba-internal` quedó fuera de `172.16.0.0/12`. Fija `PBA_SUBNET` a un /24 libre dentro del rango y recrea la red. |
 | Healthcheck "unhealthy" para siempre | Usa `127.0.0.1`, no `localhost` (resuelve a `::1` y nginx escucha en IPv4). Ya está así en el compose. |
+| "Terms" / metadatos de las fotos dicen `hello@example.com` | Falta `OWNER_EMAIL` en `Backend/.env` del servidor. Añádelo y recrea la API (§7). |
 | El sitio muestra teléfono/correo de ejemplo | Falta el secret `SITE_JS_B64`; el CI avisa con un warning. Añádelo y vuelve a correr el workflow. |
 | `nginx -t` falla en el rollout | El rollout restaura el vhost anterior y no recarga: nada se rompe. Revisa `deploy/nginx/pba.conf.template` y el certificado. |
 | CI: "Server unreachable over Tailscale" | La ACL no deja a `tag:ci` llegar al puerto SSH, o `SSH_HOST` es la IP pública (debe ser la de Tailscale). |
