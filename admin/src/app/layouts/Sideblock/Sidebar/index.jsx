@@ -2,13 +2,14 @@
 import { Portal } from "@headlessui/react";
 import { NavLink } from "react-router";
 import { useTranslation } from "react-i18next";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { ArrowTopRightOnSquareIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 
 // Local Imports
 import { useAuthContext } from "app/contexts/auth/context";
 import { useBreakpointsContext } from "app/contexts/breakpoint/context";
 import { useSidebarContext } from "app/contexts/sidebar/context";
+import { SITE_URL } from "constants/app.constant";
 import { navigation } from "app/navigation";
 import { Logo } from "components/shared/Logo";
 import { StorageBar } from "components/shared/storage/StorageBar";
@@ -84,10 +85,22 @@ export function Sidebar() {
 
         <div className="mt-auto flex flex-col gap-6">
           <StorageBar status={storage.status} error={storage.error} />
-          <div className="flex flex-col border-t border-line pt-4">
+          {/* Account row: back to the public site · log out, side by side (wraps if the panel is narrow). */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4">
+            <a
+              href={SITE_URL}
+              data-tooltip
+              data-tooltip-content="Leave the admin and open the public website"
+              className={clsx(footerLink, "gap-1.5")}
+            >
+              Website
+              <ArrowTopRightOnSquareIcon className="size-4" aria-hidden="true" />
+            </a>
             <button
               type="button"
               onClick={logout}
+              data-tooltip
+              data-tooltip-content="Sign out of the admin on this device"
               className={clsx(footerLink, "text-left")}
             >
               Log out

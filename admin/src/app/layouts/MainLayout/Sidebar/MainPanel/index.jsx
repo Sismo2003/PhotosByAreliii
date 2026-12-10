@@ -1,10 +1,11 @@
 // Import Dependencies
 import PropTypes from "prop-types";
 import { Link } from "react-router";
-import { ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { ArrowRightStartOnRectangleIcon, GlobeAltIcon } from "@heroicons/react/24/outline";
 
 // Local Imports
 import { useAuthContext } from "app/contexts/auth/context";
+import { SITE_URL } from "constants/app.constant";
 import { Menu } from "./Menu";
 import { Item } from "./Menu/Item";
 
@@ -29,6 +30,7 @@ export function MainPanel({ nav, setActiveSegment, activeSegment }) {
         <Menu nav={nav} activeSegment={activeSegment} setActiveSegment={setActiveSegment} />
 
         <div className="flex flex-col items-center space-y-2 py-3">
+          <Item id="website" title="Back to website" component="a" href={SITE_URL} Icon={GlobeAltIcon} />
           <Item id="logout" title="Log out" onClick={logout} Icon={ArrowRightStartOnRectangleIcon} />
         </div>
       </div>
