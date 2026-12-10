@@ -1,6 +1,7 @@
 // Client portal API — /api/client/* (Backend/routes/client-portal.routes.js).
 // The server decides whose data this is from the session; nothing here sends a client id.
 import axios from "utils/axios";
+import { withPreview } from "utils/preview";
 
 export const getMe = () => axios.get("/client/me");
 
@@ -18,9 +19,11 @@ export const listPhotos = (slug, { cursor, setId, pageSize, favorites } = {}) =>
 
 /** thumb | web. `version` (editedAt) busts the browser cache after Areli edits a photo. */
 export const photoUrl = (slug, photo, variant = "thumb") =>
-  `/api/client/galleries/${encodeURIComponent(slug)}/photos/${photo.id}/${variant}${
-    photo.version ? `?v=${encodeURIComponent(photo.version)}` : ""
-  }`;
+  withPreview(
+    `/api/client/galleries/${encodeURIComponent(slug)}/photos/${photo.id}/${variant}${
+      photo.version ? `?v=${encodeURIComponent(photo.version)}` : ""
+    }`,
+  );
 
 const photoPath = (slug, id) => `/client/galleries/${encodeURIComponent(slug)}/photos/${id}`;
 
@@ -31,7 +34,7 @@ export const removeFavorite = (slug, id) => axios.delete(`${photoPath(slug, id)}
 export const fetchDownload = (slug, id) => axios.get(`${photoPath(slug, id)}/download`, { params: { quality: "web" }, responseType: "blob" });
 
 /** Same-origin URLs the browser downloads itself (the session cookie travels with them). */
-export const originalUrl = (slug, id) => `/api${photoPath(slug, id)}/download?quality=original`;
+export const originalUrl = (slug, id) => withPreview(`/api${photoPath(slug, id)}/download?quality=original`);
 /** pick: { ids } | { all: true } | { favorites: true } | { setId } */
 export const zipUrl = (slug, quality, pick) => {
   const q = new URLSearchParams({ quality });
@@ -39,7 +42,7 @@ export const zipUrl = (slug, quality, pick) => {
   else if (pick.favorites) q.set("favorites", "1");
   else if (pick.setId) q.set("setId", String(pick.setId));
   else q.set("all", "1");
-  return `/api/client/galleries/${encodeURIComponent(slug)}/download.zip?${q}`;
+  return withPreview(`/api/client/galleries/${encodeURIComponent(slug)}/download.zip?${q}`);
 };
 
 /** One History line for the whole download. The files are then fetched one by one. */
@@ -57,7 +60,7 @@ export const fetchEdited = (slug, id, query) => axios.get(`${photoPath(slug, id)
 export const listBookings = ({ cursor } = {}) => axios.get("/client/bookings", { params: cursor ? { cursor } : undefined });
 
 /** "Add to calendar": a same-origin .ics the browser opens itself (iOS hands it to Calendar). */
-export const calendarUrl = (code) => `/api/client/bookings/${encodeURIComponent(code)}/calendar.ics`;
+export const calendarUrl = (code) => withPreview(`/api/client/bookings/${encodeURIComponent(code)}/calendar.ics`);
 
 /** { howToPay: { zelle, cashApp }, bookings: [{ …booking, money, receipt }] } */
 export const listPayments = () => axios.get("/client/payments");

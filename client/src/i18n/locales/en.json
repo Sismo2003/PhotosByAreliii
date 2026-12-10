@@ -337,5 +337,12 @@
     "invalidTitle": "This link doesn’t work anymore",
     "invalidText": "It expired or was already used. Ask for a new one from the sign-in page, or ask whoever invited you to send it again.",
     "toSignIn": "Go to sign in"
+  },
+  "preview": {
+    "label": "Previewing as",
+    "readOnly": "Read only",
+    "exit": "Exit preview",
+    "exitTitle": "Close the preview and go back to the studio",
+    "readOnlyAction": "Preview is read only: the client can do this, you can't from here."
   }
 }

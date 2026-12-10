@@ -7,6 +7,8 @@ import { HttpError, sendError } from '../utils/http.js';
 // browser is never trusted.
 //   CLIENT → their own Client row. Blocked until they choose their own password (mustChangePassword).
 //   ADMIN + header X-Preview-Client: <clientId> → "Preview as client", read only (GET/HEAD).
+//     <img src>, the ZIP and the original download are plain URLs that can't carry a header, so for an
+//     ADMIN the same id may come as ?preview=<clientId>. Only admins: a CLIENT's scope never reads it.
 // Roles come from the database (requireAuth re-reads the account on every request).
 const READ_METHODS = new Set(['GET', 'HEAD']);
 
@@ -25,7 +27,7 @@ export function requireClientScope(req, res, next) {
       }
 
       if (req.user.role === 'ADMIN') {
-        const raw = req.get('X-Preview-Client');
+        const raw = req.get('X-Preview-Client') || req.query.preview;
         if (!raw) throw new HttpError(403, 'This is the client portal. Use Preview as client from the studio.');
         const clientId = Number(raw);
         if (!Number.isInteger(clientId) || clientId < 1) throw new HttpError(400, 'Invalid preview client');

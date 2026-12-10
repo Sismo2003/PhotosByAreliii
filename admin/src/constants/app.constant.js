@@ -8,6 +8,8 @@ export const HOME_PATH = "/";
 // The ONE sign-in page for admins and clients: photosbyareliii.com/login, served by the client/
 // app (docs/portal-cliente-plan.md §2). In development it runs on its own port (.env.development).
 export const LOGIN_URL = `${import.meta.env.VITE_LOGIN_ORIGIN || ""}/login`;
+// The client portal (/client/) is that same app: "Preview as client" opens it.
+export const CLIENT_PORTAL_URL = `${import.meta.env.VITE_LOGIN_ORIGIN || ""}/client`;
 
 // Public site, for "Back to site"
 export const SITE_URL = import.meta.env.VITE_SITE_URL || "/";

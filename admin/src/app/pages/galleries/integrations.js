@@ -7,9 +7,6 @@ export const INTEGRATIONS = {
   // Correos module (docs/correos.md #17): "Your photos are ready" is sent by Deliver since 2026-10-24.
   deliveryEmail: { ready: true },
 
-  // Client gallery (the client's own view, design ClientGallery*.dc.html): "Preview as client".
-  previewAsClient: {
-    ready: false,
-    pendingNote: "The client’s gallery isn’t built yet.",
-  },
+  // Client portal (/client/, docs/portal-cliente-plan.md §5): "Preview as client" since 2026-12-10.
+  previewAsClient: { ready: true },
 };

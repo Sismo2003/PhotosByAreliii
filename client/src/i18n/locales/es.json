@@ -337,5 +337,12 @@
     "invalidTitle": "Este enlace ya no funciona",
     "invalidText": "Expiró o ya se usó. Pide uno nuevo desde la página de inicio de sesión, o pide a quien te invitó que lo envíe otra vez.",
     "toSignIn": "Ir a iniciar sesión"
+  },
+  "preview": {
+    "label": "Vista previa como",
+    "readOnly": "Solo lectura",
+    "exit": "Salir de la vista previa",
+    "exitTitle": "Cerrar la vista previa y volver al estudio",
+    "readOnlyAction": "La vista previa es de solo lectura: el cliente puede hacerlo, tú no desde aquí."
   }
 }

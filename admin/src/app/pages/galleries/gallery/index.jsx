@@ -4,8 +4,8 @@
 //   tabs Photos · Cover · Settings · Activity (kept in ?tab=) → numbers → the tab.
 //
 // Deliver emails the client (Correos module, docs/correos.md #17) and shows the details to copy.
-// INTEGRATION(client-gallery): "Preview as client" waits for the client's own gallery
-// (docs/galleries-pendientes.md).
+// "Preview as client" opens the client portal on this gallery, read only, in a new tab
+// (docs/portal-cliente-plan.md §5). Drafts show there too; only client-login galleries live in the portal.
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { ArrowLeftIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
@@ -23,7 +23,7 @@ import { formatDate } from "utils/date";
 import { bookingPath } from "../../bookings/helpers";
 import { ActionButton, ToneTag } from "../../bookings/parts";
 import { clientPath } from "../../clients/helpers";
-import { publicGalleryUrl } from "../helpers";
+import { previewAsClientUrl, publicGalleryUrl } from "../helpers";
 import { INTEGRATIONS } from "../integrations";
 import { formatSize, shortDate, stateInfo } from "../labels";
 import { ActivityTab } from "./ActivityTab";
@@ -147,6 +147,13 @@ function Body({ gallery, goBack }) {
   const delivered = gallery.status === "DELIVERED";
   const visible = gallery.totals.photoCount - gallery.totals.hiddenCount;
   const cantDeliver = expired ? "This gallery expired." : visible === 0 ? "Add at least one visible photo first." : null;
+  const cantPreview = !INTEGRATIONS.previewAsClient.ready
+    ? "The client portal isn’t available yet."
+    : expired
+      ? "This gallery expired: the client no longer sees it."
+      : gallery.privacy !== "CLIENT_LOGIN"
+        ? "Only galleries with client sign-in appear in the client portal (Settings → Privacy)."
+        : null;
 
   const setTab = (id) => setParams(id === "photos" ? {} : { tab: id }, { replace: true });
 
@@ -177,7 +184,11 @@ function Body({ gallery, goBack }) {
           <ActionButton solid disabled={Boolean(cantDeliver)} title={cantDeliver ?? undefined} onClick={() => setDeliver(true)}>
             {delivered ? "Send again" : "Deliver to client"}
           </ActionButton>
-          <ActionButton disabled={!INTEGRATIONS.previewAsClient.ready} title={INTEGRATIONS.previewAsClient.pendingNote}>
+          <ActionButton
+            disabled={Boolean(cantPreview)}
+            tooltip={cantPreview ?? "Open the client’s portal on this gallery in a new tab, read only"}
+            onClick={() => window.open(previewAsClientUrl(gallery), "_blank")}
+          >
             Preview as client
           </ActionButton>
           {cantDeliver && !expired && <p className="text-small text-ink-muted">{cantDeliver}</p>}

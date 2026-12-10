@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { addFavorite, removeFavorite } from "services/portal";
 import { canShareFiles, downloadEdited, downloadFull, downloadWeb } from "utils/download";
+import { isPreview } from "utils/preview";
 
 /**
  * Favorite + download actions shared by the grid island and the viewer. Favorites are optimistic and
@@ -22,6 +23,11 @@ export function useGalleryActions({ slug, gallery, pages, favoriteCount, setFavo
     async (photos, on) => {
       const todo = photos.filter((p) => Boolean(p.favorite) !== on);
       if (!todo.length) return;
+      // Preview as client is read only (the server refuses anything but GET): say so, change nothing.
+      if (isPreview) {
+        say(t("preview.readOnlyAction"));
+        return 0;
+      }
       setBusy(true);
       let changed = 0;
       for (const p of todo) {
