@@ -36,7 +36,7 @@ async function fetchDays(from, to) {
       query: QUERY,
       variables: {
         accountTag: process.env.CF_ACCOUNT_ID,
-        filter: { AND: [{ datetime_geq: from.toUTC().toISO() }, { datetime_leq: to.toUTC().toISO() }, { siteTag: process.env.CF_SITE_TAG }] },
+        filter: { AND: [{ datetime_geq: from.toUTC().toISO() }, { datetime_leq: to.toUTC().toISO() }, { siteTag: process.env.CF_SITE_TAG }, { bot: 0 }] },
       },
     }),
     signal: AbortSignal.timeout(8000),
@@ -45,7 +45,11 @@ async function fetchDays(from, to) {
   if (!res.ok || body?.errors?.length) {
     throw new Error(`Cloudflare analytics: ${body?.errors?.[0]?.message ?? res.status}`);
   }
-  const groups = body?.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups ?? [];
+  // A wrong CF_ACCOUNT_ID, or a token without Account Analytics → Read on it, comes back as no
+  // account rather than an error: say so instead of showing 0 visits.
+  const account = body?.data?.viewer?.accounts?.[0];
+  if (!account) throw new Error('Cloudflare analytics: account not found (check CF_ACCOUNT_ID and the token permission)');
+  const groups = account.rumPageloadEventsAdaptiveGroups ?? [];
   return groups.map((g) => ({ date: g.dimensions.date, visits: g.sum.visits, pageViews: g.count }));
 }
 
@@ -80,6 +84,7 @@ export async function siteVisits(days = 30) {
     return data;
   } catch (error) {
     console.error(error);
-    return { ready: true, error: 'Cloudflare did not answer. Try again in a few minutes.' };
+    // Admin-only widget: show Cloudflare's own message so a bad token/ID/tag is fixable without server logs.
+    return { ready: true, error: error.message.replace(/^Cloudflare analytics: /, 'Cloudflare: ') };
   }
 }
